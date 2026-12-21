@@ -1,0 +1,2833 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#4fc3f7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Campio simulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%234caf50'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23fff59d'/%3E%3C/svg%3E">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #87CEEB;
+    overflow: hidden;
+    font-family: 'Georgia', serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100vw;
+  }
+  canvas {
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  #dialogue-box {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20, 35, 15, 0.92);
+    border: 2px solid #7cb342;
+    border-radius: 12px;
+    padding: 18px 28px;
+    color: #e8f5e9;
+    font-size: 16px;
+    max-width: 650px;
+    width: 90%;
+    display: none;
+    pointer-events: auto;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    line-height: 1.6;
+  }
+  #dialogue-box .speaker {
+    color: #aed581;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  #dialogue-box .dialogue-hint {
+    color: #689f38;
+    font-size: 12px;
+    text-align: right;
+    margin-top: 8px;
+  }
+  #title-screen {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(180deg, #4fc3f7 0%, #81d4fa 40%, #a5d6a7 70%, #66bb6a 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    overflow-y: auto;
+    padding: 30px 16px;
+  }
+  #title-screen h1 {
+    color: #fff;
+    font-size: 60px;
+    letter-spacing: 8px;
+    text-shadow: 3px 3px 8px rgba(0,0,0,0.2), 0 0 40px rgba(255,255,255,0.3);
+    margin-bottom: 8px;
+  }
+  #title-screen h2 {
+    color: #e8f5e9;
+    font-size: 22px;
+    font-weight: normal;
+    letter-spacing: 4px;
+    margin-bottom: 60px;
+    font-style: italic;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.15);
+  }
+  #title-screen .start-text {
+    color: #fff;
+    font-size: 18px;
+    letter-spacing: 3px;
+    animation: pulse 2s ease-in-out infinite;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.2);
+  }
+  #title-screen .controls-info {
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    margin-top: 40px;
+    text-align: center;
+    line-height: 2;
+    letter-spacing: 1px;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  #minimap {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    border: 2px solid #66bb6a;
+    border-radius: 6px;
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 10;
+  }
+  #stamina-bar-container {
+    position: fixed;
+    bottom: 15px;
+    left: 15px;
+    width: 160px;
+    height: 8px;
+    background: rgba(20,40,20,0.7);
+    border: 1px solid #66bb6a;
+    border-radius: 4px;
+    z-index: 10;
+    pointer-events: none;
+  }
+  #stamina-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #66bb6a, #aed581);
+    border-radius: 3px;
+    transition: width 0.2s;
+  }
+  #stamina-label {
+    position: fixed;
+    bottom: 26px;
+    left: 15px;
+    color: #66bb6a;
+    font-size: 10px;
+    letter-spacing: 2px;
+    z-index: 10;
+    pointer-events: none;
+  }
+  #location-name {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    color: #fff;
+    font-size: 14px;
+    letter-spacing: 3px;
+    z-index: 10;
+    pointer-events: none;
+    text-shadow: 0 0 10px rgba(0,0,0,0.5);
+  }
+  /* ---- Multiplayer UI ---- */
+  #title-screen h1 { font-size: clamp(34px, 7vw, 60px); letter-spacing: 6px; text-align: center; }
+  #title-screen h2 { margin-bottom: 30px; text-align: center; font-size: 18px; }
+  #setup { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(580px, 94vw); }
+  .section-title { color: #fff; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; text-shadow: 1px 1px 3px rgba(0,0,0,0.25); }
+  #character-cards { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .char-card { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 120px; padding: 10px 8px 8px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.18); color: #fff; font-family: inherit; cursor: pointer; transition: transform 0.12s, background 0.12s, border-color 0.12s; }
+  .char-card:hover:not(:disabled) { transform: translateY(-3px); background: rgba(255,255,255,0.3); }
+  .char-card.selected { border-color: #fff59d; background: rgba(255,255,255,0.4); box-shadow: 0 0 0 3px rgba(255,245,157,0.45); }
+  .char-card.taken, .char-card:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.6); }
+  .char-card canvas { width: 72px; height: 72px; }
+  .char-name { font-size: 16px; font-weight: bold; letter-spacing: 1px; }
+  .char-status { font-size: 11px; letter-spacing: 1px; opacity: 0.9; }
+  .setup-row { display: flex; gap: 10px; justify-content: center; align-items: center; width: 100%; flex-wrap: wrap; }
+  .btn { font-family: inherit; font-size: 16px; letter-spacing: 2px; padding: 12px 24px; border-radius: 10px; border: 2px solid #fff; background: #2e7d32; color: #fff; cursor: pointer; transition: background 0.12s, transform 0.12s; }
+  .btn:hover:not(:disabled) { background: #388e3c; transform: translateY(-2px); }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .btn.secondary { background: rgba(255,255,255,0.22); }
+  .btn.secondary:hover:not(:disabled) { background: rgba(255,255,255,0.34); }
+  #code-input { font-family: 'Courier New', monospace; font-size: 20px; font-weight: bold; letter-spacing: 5px; text-transform: uppercase; text-align: center; width: 180px; padding: 11px 10px; border-radius: 10px; border: 2px solid #fff; background: rgba(255,255,255,0.92); color: #1b5e20; outline: none; }
+  #code-input:focus { box-shadow: 0 0 0 3px rgba(255,245,157,0.6); }
+  #setup .controls-info { color: rgba(255,255,255,0.85); margin-top: 8px; }
+  #setup-error { color: #b71c1c; background: rgba(255,255,255,0.88); border-radius: 8px; padding: 8px 14px; font-size: 14px; display: none; text-align: center; max-width: 100%; }
+  .solo-btn { font-size: 13px; padding: 9px 16px; letter-spacing: 1px; }
+  #lobby-screen { position: fixed; inset: 0; z-index: 110; display: flex; justify-content: center; align-items: center; padding: 16px; background: linear-gradient(180deg, #4fc3f7 0%, #81d4fa 40%, #a5d6a7 70%, #66bb6a 100%); overflow-y: auto; }
+  .lobby-card { background: rgba(20, 35, 15, 0.9); border: 2px solid #7cb342; border-radius: 16px; padding: 26px 28px; color: #e8f5e9; width: min(480px, 94vw); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
+  .lobby-card h2 { font-size: 24px; letter-spacing: 2px; color: #fff; }
+  .lobby-card p { font-size: 14px; line-height: 1.5; color: #c8e6c9; }
+  #room-code { font-family: 'Courier New', monospace; font-size: 44px; font-weight: bold; letter-spacing: 10px; color: #fff59d; background: rgba(0,0,0,0.35); border: 2px dashed #aed581; border-radius: 12px; padding: 10px 10px 10px 20px; user-select: all; }
+  #lobby-players { list-style: none; display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  #lobby-players li { background: rgba(255,255,255,0.08); border-radius: 8px; padding: 8px 12px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #lobby-players li .tag { font-size: 11px; letter-spacing: 1px; color: #aed581; }
+  #lobby-players li .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  #room-badge { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); z-index: 10; pointer-events: none; color: #fff; font-size: 13px; letter-spacing: 2px; background: rgba(20, 40, 20, 0.55); border: 1px solid #66bb6a; border-radius: 20px; padding: 5px 14px; text-shadow: 0 1px 2px rgba(0,0,0,0.4); display: none; }
+  #room-badge b { color: #fff59d; letter-spacing: 3px; }
+  #disconnect-screen { position: fixed; inset: 0; z-index: 200; display: none; justify-content: center; align-items: center; background: rgba(10, 20, 10, 0.85); color: #fff; text-align: center; padding: 20px; }
+  .disconnect-card { background: #1b2e16; border: 2px solid #7cb342; border-radius: 16px; padding: 28px; max-width: 420px; display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  /* ---- Gioco su mobile, pausa e schermo intero ---- */
+  html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+  body { user-select: none; -webkit-user-select: none; }
+  #code-input, .pause-code, #room-code { user-select: text; -webkit-user-select: text; }
+  #game { touch-action: none; }
+  #title-screen, #lobby-screen { touch-action: pan-y; }
+  #minimap { width: 150px; height: 150px; }
+
+  #menu-btn { position: fixed; top: 42px; left: 15px; z-index: 30; display: none; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 20px; border: 1px solid #66bb6a; background: rgba(20, 40, 20, 0.6); color: #fff; font-family: inherit; font-size: 12px; letter-spacing: 2px; cursor: pointer; }
+  body.playing #menu-btn { display: flex; }
+  #fullscreen-btn-title { position: fixed; top: 14px; right: 14px; z-index: 130; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.7); background: rgba(0,0,0,0.22); color: #fff; font-family: inherit; font-size: 12px; letter-spacing: 1px; cursor: pointer; }
+  body.playing #fullscreen-btn-title, body.in-lobby #fullscreen-btn-title { display: none; }
+
+  #touch-controls { display: none; position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+  body.touch.playing #touch-controls { display: block; }
+  #joystick { position: absolute; left: max(22px, env(safe-area-inset-left)); bottom: calc(24px + env(safe-area-inset-bottom)); width: 128px; height: 128px; border-radius: 50%; background: rgba(20, 40, 20, 0.35); border: 2px solid rgba(255,255,255,0.55); pointer-events: auto; touch-action: none; }
+  #joystick-knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255,255,255,0.85); border: 2px solid rgba(102,187,106,0.9); box-shadow: 0 3px 10px rgba(0,0,0,0.3); pointer-events: none; }
+  #touch-buttons { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+  .touch-btn { pointer-events: auto; touch-action: none; font-family: inherit; font-weight: bold; color: #fff; border: 2px solid rgba(255,255,255,0.75); background: rgba(20, 40, 20, 0.5); text-shadow: 0 1px 2px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .touch-btn:active, .touch-btn.active { background: rgba(102,187,106,0.75); }
+  #btn-interact { width: 76px; height: 76px; border-radius: 50%; font-size: 26px; letter-spacing: 1px; }
+  #btn-sprint { width: 64px; height: 64px; border-radius: 50%; font-size: 10px; letter-spacing: 1px; }
+  #btn-map { width: 52px; height: 52px; border-radius: 50%; font-size: 10px; letter-spacing: 1px; }
+  #touch-row { display: flex; gap: 10px; align-items: center; }
+  body.touch #stamina-label { bottom: calc(160px + env(safe-area-inset-bottom)); left: max(24px, env(safe-area-inset-left)); }
+  body.touch #stamina-bar-container { bottom: calc(150px + env(safe-area-inset-bottom)); left: max(24px, env(safe-area-inset-left)); }
+  body.touch #dialogue-box { bottom: calc(190px + env(safe-area-inset-bottom)); padding: 12px 16px; font-size: 14px; width: min(92vw, 650px); z-index: 25; cursor: pointer; }
+  body.touch #minimap { width: 104px; height: 104px; top: 10px; right: 10px; }
+  body.touch #room-badge { top: 10px; font-size: 10px; letter-spacing: 1px; padding: 4px 10px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.touch #location-name { top: 10px; left: 12px; font-size: 11px; letter-spacing: 2px; }
+  body.touch #menu-btn { top: 34px; left: 12px; }
+
+  #pause-screen { position: fixed; inset: 0; z-index: 220; display: none; justify-content: center; align-items: center; padding: 16px; background: rgba(8, 18, 8, 0.8); color: #fff; text-align: center; }
+  .pause-card { background: rgba(20, 35, 15, 0.96); border: 2px solid #7cb342; border-radius: 16px; padding: 24px 22px; width: min(380px, 94vw); display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+  .pause-card h2 { font-size: 24px; letter-spacing: 3px; color: #fff; }
+  .pause-card .hint { font-size: 14px; color: #c8e6c9; line-height: 1.5; }
+  .pause-card .pause-code { font-family: 'Courier New', monospace; font-size: 26px; font-weight: bold; letter-spacing: 6px; color: #fff59d; background: rgba(0,0,0,0.35); border: 1px dashed #aed581; border-radius: 10px; padding: 8px; user-select: all; -webkit-user-select: all; }
+  .pause-card .btn { width: 100%; font-size: 15px; padding: 11px 14px; }
+
+  @media (max-width: 480px) {
+    #title-screen h1 { font-size: 34px; letter-spacing: 3px; }
+    #title-screen h2 { font-size: 14px; letter-spacing: 2px; margin-bottom: 18px; }
+    .char-card { width: 46vw; max-width: 150px; }
+    .char-card canvas { width: 64px; height: 64px; }
+    #room-code { font-size: 36px; letter-spacing: 7px; }
+    .lobby-card { padding: 20px 16px; }
+    .btn { font-size: 15px; padding: 11px 18px; }
+  }
+  @media (max-height: 460px) {
+    #title-screen { justify-content: flex-start; padding-top: 14px; }
+    #title-screen h1 { font-size: 30px; }
+    #title-screen h2 { margin-bottom: 10px; font-size: 13px; }
+    .char-card { padding: 6px 8px 6px; }
+    .char-card canvas { width: 52px; height: 52px; }
+    #setup { gap: 8px; }
+    body.touch #joystick { width: 104px; height: 104px; }
+    #btn-interact { width: 64px; height: 64px; }
+    #btn-sprint { width: 54px; height: 54px; }
+    body.touch #stamina-label { bottom: calc(136px + env(safe-area-inset-bottom)); }
+    body.touch #stamina-bar-container { bottom: calc(126px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-height: 460px) and (orientation: landscape) {
+    body.touch #dialogue-box { bottom: auto; top: calc(48px + env(safe-area-inset-top)); width: min(62vw, 620px); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+<canvas id="minimap" width="150" height="150"></canvas>
+
+<div id="stamina-label">STAMINA</div>
+<div id="stamina-bar-container"><div id="stamina-bar"></div></div>
+<div id="location-name">— PUIANELLO —</div>
+<div id="room-badge"></div>
+<button id="menu-btn" type="button" aria-label="Menu di pausa">☰ MENU</button>
+<button id="fullscreen-btn-title" type="button">⛶ SCHERMO INTERO</button>
+
+<div id="touch-controls">
+  <div id="joystick" aria-label="Joystick movimento"><div id="joystick-knob"></div></div>
+  <div id="touch-buttons">
+    <button id="btn-sprint" class="touch-btn" type="button">CORRI</button>
+    <div id="touch-row">
+      <button id="btn-map" class="touch-btn" type="button">MAPPA</button>
+      <button id="btn-interact" class="touch-btn" type="button">E</button>
+    </div>
+  </div>
+</div>
+
+<div id="dialogue-box">
+  <div class="speaker"></div>
+  <div class="text"></div>
+  <div class="dialogue-hint">Premi INVIO per continuare</div>
+</div>
+
+<div id="title-screen">
+  <h1>CAMPio simulator</h1>
+  <h2>Multiplayer — Esplora Puianello</h2>
+  <div id="setup">
+    <div class="section-title">Scegli il tuo personaggio</div>
+    <div id="character-cards"></div>
+    <div id="setup-error"></div>
+    <button id="create-btn" class="btn" type="button">Crea un nuovo mondo</button>
+    <div class="section-title">oppure entra con un codice</div>
+    <div class="setup-row">
+      <input id="code-input" placeholder="CODICE" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Codice del mondo">
+      <button id="join-btn" class="btn secondary" type="button">Entra nel mondo</button>
+    </div>
+    <button id="solo-btn" class="btn secondary solo-btn" type="button">Gioca in solitaria (senza internet)</button>
+    <div class="controls-info">
+      PC: WASD o Frecce — Muoviti · SHIFT — Corri · E / INVIO — Interagisci · M — Mappa<br>
+      Mobile: joystick a sinistra · CORRI, E e MAPPA a destra · MENU in alto
+    </div>
+  </div>
+</div>
+
+<div id="lobby-screen" style="display: none;">
+  <div class="lobby-card">
+    <h2>Mondo pronto!</h2>
+    <p>Condividi questo codice con gli amici che hanno aperto il gioco: serve per entrare nello stesso mondo. Il mondo resta attivo finché almeno un giocatore è collegato.</p>
+    <div id="room-code">------</div>
+    <button id="copy-btn" class="btn secondary" type="button">Copia codice</button>
+    <div class="section-title">Giocatori nel mondo</div>
+    <ul id="lobby-players"></ul>
+    <button id="enter-btn" class="btn" type="button">Entra nel mondo</button>
+  </div>
+</div>
+
+<div id="pause-screen">
+  <div class="pause-card">
+    <h2>PAUSA</h2>
+    <div class="hint">Codice del mondo (condividilo con gli amici):</div>
+    <div class="pause-code" id="pause-code">------</div>
+    <button id="pause-copy-btn" class="btn secondary" type="button">Copia codice</button>
+    <button id="pause-resume-btn" class="btn" type="button">Riprendi a giocare</button>
+    <button id="pause-fullscreen-btn" class="btn secondary" type="button">Schermo intero</button>
+    <button id="pause-exit-btn" class="btn secondary" type="button">Esci dal mondo</button>
+  </div>
+</div>
+
+<div id="disconnect-screen">
+  <div class="disconnect-card">
+    <h2>Connessione persa</h2>
+    <p>Il collegamento al mondo è stato interrotto.</p>
+    <button id="reload-btn" class="btn" type="button">Torna al menu</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  CAMPio simulator — Esplora Puianello
+//  A joyful 2D Exploration Game
+// ============================================================
+
+const canvas = document.getElementById('game');
+let ctx = canvas.getContext('2d', { alpha: false });
+const minimapCanvas = document.getElementById('minimap');
+const minimapCtx = minimapCanvas.getContext('2d');
+
+function resize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ---- Constants ----
+const TILE = 40;
+// Mappa ampliata: quasi quattro volte l'area originale.
+const MAP_COLS = 120;
+const MAP_ROWS = 100;
+const PLAYER_SPEED = 2.5;
+const SPRINT_SPEED = 4.5;
+const SPRINT_DRAIN = 0.4;
+const SPRINT_REGEN = 0.15;
+const CAMERA_LERP = 0.08;
+const IS_TOUCH = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+// ---- Personaggi giocabili ----
+const CHARACTERS = {
+  campio: {
+    id: 'campio', name: 'Campio', shirt: '#42a5f5', hair: '#5d4037',
+    pants: '#5d4037', skin: '#ffcc80', shoes: '#3e2723', gender: 'male',
+    intro: [
+      { speaker: 'Campio', text: 'Eccomi! Sono arrivato a Puianello! Che bel posto!' },
+      { speaker: 'Campio', text: 'Ho sempre voluto esplorare questa città. È così tranquilla e piena di fascino.' },
+      { speaker: 'Campio', text: 'Vediamo un po\' cosa c\'è da scoprire qui. Sono curiosissimo!' },
+      { speaker: '', text: 'Usa WASD per muoverti. SHIFT per correre. E per interagire con gli oggetti.' },
+    ],
+  },
+  nizzo: {
+    id: 'nizzo', name: 'Nizzo', shirt: '#111111', hair: '#2b211b',
+    pants: '#42a5f5', skin: '#ffcc80', shoes: '#ffffff', gender: 'male',
+    intro: [
+      { speaker: 'Nizzo', text: 'Ehi! Sono Nizzo, e oggi esploro Puianello insieme ai miei amici.' },
+      { speaker: 'Nizzo', text: 'Mi piace andare in giro a scoprire angoli nuovi. Chissà chi incontro per strada!' },
+      { speaker: '', text: 'Usa WASD per muoverti. SHIFT per correre. E per interagire con gli oggetti.' },
+    ],
+  },
+  fitfede: {
+    id: 'fitfede', name: 'Fitfede', shirt: '#e91e63', hair: '#f6d365',
+    pants: '#42a5f5', skin: '#ffcc80', shoes: '#ffffff', gender: 'female',
+    intro: [
+      { speaker: 'Fitfede', text: 'Ciao! Sono Fitfede e adoro prendermi cura dei fiori di Puianello.' },
+      { speaker: 'Fitfede', text: 'Oggi però voglio esplorare la città con i miei amici. Andiamo a vedere cosa c\'è!' },
+      { speaker: '', text: 'Usa WASD per muoverti. SHIFT per correre. E per interagire con gli oggetti.' },
+    ],
+  },
+  allepalle: {
+    id: 'allepalle', name: 'AllePalle', shirt: '#7b1fa2', hair: '#3e2723',
+    pants: '#37474f', skin: '#ffcc80', shoes: '#ffd54f', gender: 'male',
+    intro: [
+      { speaker: 'AllePalle', text: 'Ehi, sono AllePalle! Sono pronto a girare per Puianello con voi.' },
+      { speaker: 'AllePalle', text: 'Dicono che da queste parti ci siano un pozzo dei desideri e una chiesa bellissima. Andiamo a vedere!' },
+      { speaker: '', text: 'Muoviti con il joystick o WASD. Tieni premuto CORRI per correre. Tocca E per interagire.' },
+    ],
+  },
+};
+const CHARACTER_LIST = Object.values(CHARACTERS);
+
+// Generatore pseudo-casuale con seme: tutti i giocatori vedono lo stesso mondo.
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+let rng = Math.random;
+
+const T = {
+  EMPTY: 0, WALL: 1, FLOOR: 2, ROAD: 3, RUBBLE: 4, WATER: 5, GRASS: 6,
+  DOOR: 7, INTERACT: 8, TREE: 9, LAMP: 10, FENCE: 11, BRIDGE: 12,
+  DEBRIS: 13, SIGN: 14, WELL: 15, FLOWER: 16, STATUE: 17, BENCH: 18,
+  CRATE: 19, CHURCH_DOOR: 20, ARCH: 21, RUBBLE_PILE: 22, BROKEN_WALL: 23,
+  FLOWER_RED: 24, FLOWER_YELLOW: 25, BUSH: 26,
+};
+
+// ---- Map Generation ----
+function generateMap() {
+  const map = [];
+  for (let r = 0; r < MAP_ROWS; r++) {
+    map[r] = [];
+    for (let c = 0; c < MAP_COLS; c++) {
+      map[r][c] = T.GRASS;
+    }
+  }
+
+  // Main roads
+  for (let c = 0; c < MAP_COLS; c++) {
+    map[24][c] = T.ROAD; map[25][c] = T.ROAD;
+  }
+  for (let r = 0; r < MAP_ROWS; r++) {
+    map[r][29] = T.ROAD; map[r][30] = T.ROAD;
+  }
+  // Cross roads
+  for (let c = 10; c < 50; c++) {
+    map[14][c] = T.ROAD; map[15][c] = T.ROAD;
+  }
+  for (let r = 10; r < 40; r++) {
+    map[r][15] = T.ROAD; map[r][16] = T.ROAD;
+  }
+
+  // -- Piazza Centrale --
+  for (let r = 20; r < 30; r++) {
+    for (let c = 26; c < 34; c++) {
+      map[r][c] = T.FLOOR;
+    }
+  }
+  map[25][30] = T.STATUE;
+  map[22][28] = T.BENCH; map[22][32] = T.BENCH;
+  map[28][28] = T.WELL;
+  map[24][27] = T.LAMP; map[24][33] = T.LAMP;
+  map[26][27] = T.LAMP; map[26][33] = T.LAMP;
+
+  // -- Quartiere Nord-Ovest --
+  buildHouse(map, 3, 3, 8, 7);
+  buildHouse(map, 3, 11, 7, 5);
+  buildHouse(map, 12, 3, 5, 6);
+  buildHouse(map, 18, 3, 6, 6);
+  // -- Quartiere Nord-Est --
+  buildHouse(map, 35, 3, 8, 7);
+  buildHouse(map, 44, 3, 7, 6);
+  buildHouse(map, 35, 11, 6, 5);
+  buildHouse(map, 48, 11, 7, 5);
+  // -- Quartiere Sud-Ovest --
+  buildHouse(map, 3, 30, 8, 7);
+  buildHouse(map, 3, 39, 7, 6);
+  buildHouse(map, 12, 35, 6, 6);
+  buildHouse(map, 18, 40, 5, 5);
+  // -- Quartiere Sud-Est --
+  buildHouse(map, 35, 30, 8, 7);
+  buildHouse(map, 44, 30, 7, 6);
+  buildHouse(map, 35, 39, 6, 6);
+  buildHouse(map, 48, 39, 7, 5);
+
+  // -- Chiesa --
+  buildChurch(map, 38, 18, 10, 8);
+
+  // -- Casa isolata di Grinch --
+  // La casa è volutamente separata dal centro abitato, vicino al suo personaggio.
+  buildHouse(map, 88, 101, 8, 8);
+
+  // -- Nuovi quartieri periferici --
+  const extraHouses = [
+    [65, 4, 8, 7], [76, 4, 7, 6], [88, 4, 8, 7],
+    [65, 14, 6, 6], [76, 14, 8, 5], [88, 14, 6, 7],
+    [65, 32, 8, 7], [76, 32, 7, 6], [88, 32, 8, 7],
+    [65, 42, 6, 6], [76, 42, 8, 5], [88, 42, 7, 6],
+    [4, 65, 8, 7], [15, 65, 7, 6], [27, 65, 8, 7],
+    [4, 76, 6, 6], [15, 76, 8, 5], [27, 76, 7, 6],
+    [4, 88, 8, 7], [15, 88, 7, 6], [27, 88, 8, 7],
+    [42, 65, 7, 6], [53, 65, 8, 7], [42, 76, 6, 6],
+    [53, 76, 7, 5], [42, 88, 8, 6], [53, 88, 6, 7]
+  ];
+  extraHouses.forEach(([r, c, h, w]) => buildHouse(map, r, c, h, w));
+
+  // Strade di collegamento verso le nuove periferie.
+  for (let c = 34; c < MAP_COLS - 2; c++) {
+    map[64][c] = T.ROAD; map[65][c] = T.ROAD;
+  }
+  for (let r = 30; r < MAP_ROWS - 2; r++) {
+    map[r][63] = T.ROAD; map[r][64] = T.ROAD;
+  }
+  for (let c = 8; c < MAP_COLS - 8; c++) {
+    if (map[59][c] === T.GRASS) map[59][c] = T.ROAD;
+  }
+  for (let r = 8; r < MAP_ROWS - 8; r++) {
+    if (map[r][59] === T.GRASS) map[r][59] = T.ROAD;
+  }
+
+  // -- Giardino (sud-est, al posto del cimitero) --
+  for (let r = 40; r < 48; r++) {
+    for (let c = 40; c < 55; c++) {
+      if (map[r][c] === T.GRASS) map[r][c] = T.GRASS;
+    }
+  }
+  const flowerPositions = [];
+  for (let r = 41; r < 47; r += 2) {
+    for (let c = 41; c < 54; c += 3) {
+      const rnd = rng();
+      if (rnd < 0.33) map[r][c] = T.FLOWER;
+      else if (rnd < 0.66) map[r][c] = T.FLOWER_RED;
+      else map[r][c] = T.FLOWER_YELLOW;
+      flowerPositions.push([r, c]);
+    }
+  }
+
+  // -- Fiume --
+  for (let r = 15; r < 40; r++) {
+    map[r][5] = T.WATER; map[r][6] = T.WATER; map[r][7] = T.WATER;
+  }
+  map[24][6] = T.BRIDGE; map[25][6] = T.BRIDGE;
+  map[24][7] = T.BRIDGE; map[25][7] = T.BRIDGE;
+
+  // -- Parco (centro-sud) --
+  const parkTrees = [[33,21],[34,23],[33,25],[36,22],[35,26],[34,20],[36,24]];
+  parkTrees.forEach(([r,c]) => { if(map[r][c]===T.GRASS) map[r][c] = T.TREE; });
+  // Flowers in park
+  [[33,22],[35,24],[34,25],[36,21]].forEach(([r,c]) => {
+    if (map[r][c]===T.GRASS) map[r][c] = rng() > 0.5 ? T.FLOWER : T.FLOWER_YELLOW;
+  });
+
+  // -- Bushes --
+  [[13,20],[17,25],[32,12],[37,16],[42,10],[8,28],[45,25],
+   [6,56],[12,72],[22,58],[31,76],[38,92],[48,57],[57,70],
+   [68,22],[82,25],[94,18],[72,52],[91,54]].forEach(([r,c]) => {
+    if (r < MAP_ROWS && c < MAP_COLS && map[r][c] === T.GRASS) map[r][c] = T.BUSH;
+  });
+
+  // -- Segni / cartelli --
+  map[23][26] = T.SIGN;
+  map[20][30] = T.SIGN;
+
+  // -- Borders --
+  for (let c = 0; c < MAP_COLS; c++) {
+    map[0][c] = T.FENCE;
+    map[MAP_ROWS-1][c] = T.FENCE;
+  }
+  for (let r = 0; r < MAP_ROWS; r++) {
+    map[r][0] = T.FENCE;
+    map[r][MAP_COLS-1] = T.FENCE;
+  }
+  for (let c = 0; c < MAP_COLS; c += 2) {
+    if (map[0][c] !== T.ROAD) map[0][c] = T.TREE;
+    if (map[MAP_ROWS-1][c] !== T.ROAD) map[MAP_ROWS-1][c] = T.TREE;
+  }
+
+  return map;
+}
+
+function buildHouse(map, r0, c0, h, w) {
+  for (let r = r0; r < r0 + h && r < MAP_ROWS; r++) {
+    for (let c = c0; c < c0 + w && c < MAP_COLS; c++) {
+      map[r][c] = T.WALL;
+    }
+  }
+  const doorR = r0 + h - 1;
+  const doorC = c0 + Math.floor(w / 2);
+  if (doorR < MAP_ROWS && doorC < MAP_COLS) map[doorR][doorC] = T.DOOR;
+  for (let r = r0 + 1; r < r0 + h - 1 && r < MAP_ROWS; r++) {
+    for (let c = c0 + 1; c < c0 + w - 1 && c < MAP_COLS; c++) {
+      map[r][c] = T.FLOOR;
+    }
+  }
+}
+
+function buildChurch(map, r0, c0, h, w) {
+  for (let r = r0; r < r0 + h && r < MAP_ROWS; r++) {
+    for (let c = c0; c < c0 + w && c < MAP_COLS; c++) map[r][c] = T.WALL;
+  }
+  for (let r = r0 + 1; r < r0 + h - 1 && r < MAP_ROWS; r++) {
+    for (let c = c0 + 1; c < c0 + w - 1 && c < MAP_COLS; c++) map[r][c] = T.FLOOR;
+  }
+  const doorR = r0 + h - 1;
+  const doorC = c0 + Math.floor(w / 2);
+  if (doorR < MAP_ROWS && doorC < MAP_COLS) map[doorR][doorC] = T.CHURCH_DOOR;
+  if (r0 + 2 < MAP_ROWS && c0 + Math.floor(w/2) < MAP_COLS)
+    map[r0 + 2][c0 + Math.floor(w/2)] = T.INTERACT;
+}
+
+let gameMap = null;
+
+// ---- Interaction points ----
+const residents = [
+  {
+    r: 6, c: 6,
+    name: 'Fitfede',
+    dialogue: [
+      { speaker: 'Fitfede', text: 'Ciao! Io sono Fitfede. Vivo qui e adoro prendermi cura dei fiori di Puianello.' },
+      { speaker: 'Fitfede', text: 'Sono felice che tu sia passato: questa città ha tante storie e nuovi amici da conoscere!' }
+    ],
+    hairColor: '#f6d365',
+    shirtColor: '#e91e63'
+  },
+  {
+    r: 42, c: 38,
+    name: 'Nizzo',
+    dialogue: [
+      { speaker: 'Nizzo', text: 'Ehi, ciao! Io sono Nizzo. Sto esplorando questa zona della città.' },
+      { speaker: 'Nizzo', text: 'Se continui lungo la strada troverai nuovi angoli verdi e tante sorprese!' }
+    ],
+    hairColor: '#2b211b',
+    shirtColor: '#111111',
+    gender: 'male',
+    height: 22,
+    outfit: 'casual'
+  },
+  {
+    r: 92, c: 104,
+    name: 'Grinch',
+    dialogue: [
+      { speaker: 'Grinch', text: 'Oh, guarda chi si vede... Campio in esplorazione! Cerca di non perderti, eh?' },
+      { speaker: 'Grinch', text: 'Scherzo! Se vuoi, posso indicarti la strada. Questa casa isolata è il mio rifugio.' },
+      { speaker: 'Grinch', text: 'Però ammettilo: con quelle gambe lunghe sembri sempre di fretta!' }
+    ],
+    hairColor: '#263238',
+    shirtColor: '#37474f',
+    pantsColor: '#263238',
+    gender: 'male',
+    height: 28,
+    outfit: 'man'
+  }
+];
+
+const interactions = [
+  {
+    r: 25, c: 30,
+    name: 'Statua del Fondatore',
+    dialogue: [
+      { speaker: 'Campio', text: 'Che bella statua! Il fondatore di Puianello. Guarda come sorride, sembra davvero felice.' },
+      { speaker: 'Campio', text: 'Mi piace pensare che questa città sia stata costruita con tanto amore.' }
+    ]
+  },
+  {
+    r: 28, c: 28,
+    name: 'Pozzo dei Desideri',
+    dialogue: [
+      { speaker: 'Campio', text: 'Un pozzo! L\'acqua brilla al sole, è così limpida e fresca.' },
+      { speaker: 'Campio', text: 'Credo che qui i bambini venissero a fare i loro desideri. Che bello!' }
+    ]
+  },
+  {
+    r: 22, c: 26,
+    name: 'Cartello della Piazza',
+    dialogue: [
+      { speaker: 'Campio', text: '"Piazza della Concordia"! Le lettere sono un po\' sbiadite, ma si leggono ancora.' },
+      { speaker: 'Campio', text: 'Concordia... che nome meraviglioso per una piazza.' }
+    ]
+  },
+  {
+    r: 20, c: 30,
+    name: 'Cartello della Strada',
+    dialogue: [
+      { speaker: 'Campio', text: '"Via del Sole"! Questa gente aveva un senso dell\'umorismo perfetto.' },
+      { speaker: 'Campio', text: 'Mi immagino le strade piene di gente che cammina sotto il sole, chiacchiere e risate.' }
+    ]
+  },
+  {
+    r: 20, c: 42,
+    name: 'Altare della Chiesa',
+    dialogue: [
+      { speaker: 'Campio', text: 'La chiesa è bellissima anche vuota. La luce che entra dalle finestre è magica.' },
+      { speaker: 'Campio', text: 'Dietro l\'altare c\'è scritto: "Amatevi gli uni gli altri." Che messaggio semplice e potente.' }
+    ]
+  },
+  {
+    r: 1, c: 1,
+    name: 'Margine della Foresta',
+    dialogue: [
+      { speaker: 'Campio', text: 'La natura circonda Puianello da ogni lato. È come se la foresta proteggesse questa piccola città.' }
+    ]
+  }
+];
+
+// Un personaggio interpretato da un giocatore non compare più come abitante.
+function activeResidents() {
+  const takenNames = new Set();
+  if (myCharId && CHARACTERS[myCharId]) takenNames.add(CHARACTERS[myCharId].name);
+  roomPlayers.forEach(p => {
+    if (CHARACTERS[p.character]) takenNames.add(CHARACTERS[p.character].name);
+  });
+  return residents.filter(r => !takenNames.has(r.name));
+}
+
+// ---- Colors ----
+const COLORS = {
+  [T.EMPTY]: '#87ceeb', [T.WALL]: '#c4956a', [T.FLOOR]: '#deb887',
+  [T.ROAD]: '#b8a88a', [T.RUBBLE]: '#a09080', [T.WATER]: '#4fc3f7',
+  [T.GRASS]: '#4caf50', [T.DOOR]: '#8d6e3c', [T.INTERACT]: '#d4c5a0',
+  [T.TREE]: '#2e7d32', [T.LAMP]: '#b8a88a', [T.FENCE]: '#8d6e3c',
+  [T.BRIDGE]: '#a08060', [T.DEBRIS]: '#b8a88a', [T.SIGN]: '#8d6e3c',
+  [T.WELL]: '#9e9e9e', [T.FLOWER]: '#e91e63', [T.STATUE]: '#bcaaa4',
+  [T.BENCH]: '#795548', [T.CRATE]: '#8d6e3c',
+  [T.CHURCH_DOOR]: '#6d4c2a', [T.ARCH]: '#c4956a',
+  [T.RUBBLE_PILE]: '#a09080', [T.BROKEN_WALL]: '#c4956a',
+  [T.FLOWER_RED]: '#f44336', [T.FLOWER_YELLOW]: '#ffeb3b', [T.BUSH]: '#388e3c',
+};
+
+function isWalkable(t) {
+  return t === T.FLOOR || t === T.ROAD || t === T.RUBBLE || t === T.DOOR ||
+         t === T.INTERACT || t === T.BRIDGE || t === T.DEBRIS || t === T.SIGN ||
+         t === T.CHURCH_DOOR || t === T.GRASS;
+}
+
+// ---- Player (tall and slim) ----
+const player = {
+  x: 30 * TILE + TILE / 2,
+  y: 25 * TILE + TILE + TILE / 2,
+  w: 12,
+  h: 24,
+  dir: 0,
+  frame: 0,
+  frameTimer: 0,
+  stamina: 100,
+  moving: false,
+  sprinting: false,
+  inventory: [],
+};
+
+const camera = { x: 0, y: 0 };
+
+// ---- Input ----
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+  keys[e.code] = true;
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (e.key === 'Enter' && !paused) {
+    handleInteract();
+    handleDialogueAdvance();
+  }
+  if ((e.key === 'e' || e.key === 'E') && !paused) {
+    handleInteract();
+    handleDialogueAdvance();
+  }
+  if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && gameStarted) {
+    togglePause();
+  }
+});
+window.addEventListener('keyup', e => {
+  keys[e.key.toLowerCase()] = false;
+  keys[e.code] = false;
+});
+
+let gameStarted = false;
+let paused = false;
+let dialogueActive = false;
+let dialogueQueue = [];
+let showMinimap = false;
+let time = 0;
+
+// Stato dei controlli touch (joystick virtuale e tasto CORRI).
+const touchVector = { x: 0, y: 0 };
+let touchSprint = false;
+let joyPointerId = null;
+
+// ---- Particles: pollen, petals, butterflies, sun rays ----
+const petals = [];
+for (let i = 0; i < (IS_TOUCH ? 18 : 30); i++) {
+  petals.push({
+    x: Math.random() * MAP_COLS * TILE,
+    y: Math.random() * MAP_ROWS * TILE,
+    speedX: 0.2 + Math.random() * 0.5,
+    speedY: 0.3 + Math.random() * 0.6,
+    size: 3 + Math.random() * 4,
+    rotation: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.05,
+    color: ['#f8bbd0','#fce4ec','#fff9c4','#f48fb1','#ffe0b2'][Math.floor(Math.random()*5)],
+    opacity: 0.4 + Math.random() * 0.4,
+  });
+}
+
+const butterflies = [];
+for (let i = 0; i < (IS_TOUCH ? 4 : 6); i++) {
+  butterflies.push({
+    x: Math.random() * MAP_COLS * TILE,
+    y: Math.random() * MAP_ROWS * TILE,
+    speedX: (Math.random() - 0.5) * 1.5,
+    speedY: (Math.random() - 0.5) * 1.5,
+    wingPhase: Math.random() * Math.PI * 2,
+    color: ['#ff6f00','#e91e63','#9c27b0','#2196f3','#ffeb3b','#00e676'][Math.floor(Math.random()*6)],
+    size: 4 + Math.random() * 3,
+    changeTimer: 0,
+  });
+}
+
+const dustParticles = [];
+for (let i = 0; i < (IS_TOUCH ? 14 : 24); i++) {
+  dustParticles.push({
+    x: Math.random() * MAP_COLS * TILE,
+    y: Math.random() * MAP_ROWS * TILE,
+    size: 1 + Math.random() * 2,
+    speedX: (Math.random() - 0.5) * 0.3,
+    speedY: -0.05 - Math.random() * 0.1,
+    opacity: 0.15 + Math.random() * 0.25,
+    life: Math.random() * 200,
+  });
+}
+
+// ---- Start ----
+function startGame() {
+  if (gameStarted || !myCharId) return;
+  gameStarted = true;
+  document.body.classList.add('playing');
+  document.body.classList.remove('in-lobby');
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('lobby-screen').style.display = 'none';
+  updateBadge(roomPlayers);
+  publishPresence('join');
+  showDialogue(CHARACTERS[myCharId].intro);
+  startLoop();
+}
+
+function togglePause() {
+  if (!gameStarted) return;
+  paused = !paused;
+  const screen = document.getElementById('pause-screen');
+  if (paused) {
+    document.getElementById('pause-code').textContent = roomCode || '------';
+    document.getElementById('pause-copy-btn').textContent = 'Copia codice';
+    screen.style.display = 'flex';
+    touchSprint = false;
+    const sprintBtn = document.getElementById('btn-sprint');
+    if (sprintBtn) sprintBtn.classList.remove('active');
+    resetJoystick();
+    for (const k of Object.keys(keys)) keys[k] = false;
+  } else {
+    screen.style.display = 'none';
+    startLoop();
+  }
+}
+
+function toggleFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement) {
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req) {
+      const p = req.call(el);
+      if (p && p.catch) p.catch(() => {});
+    }
+  } else {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (exit) {
+      const p = exit.call(document);
+      if (p && p.catch) p.catch(() => {});
+    }
+  }
+}
+
+// ---- Dialogue System ----
+function showDialogue(lines) {
+  dialogueActive = true;
+  // Le battute scritte per Campio diventano del personaggio che stai usando.
+  const myName = myCharId && CHARACTERS[myCharId] ? CHARACTERS[myCharId].name : 'Campio';
+  dialogueQueue = lines.map(l => (l.speaker === 'Campio' ? { speaker: myName, text: l.text } : l));
+  advanceDialogue();
+}
+function advanceDialogue() {
+  if (dialogueQueue.length === 0) {
+    dialogueActive = false;
+    document.getElementById('dialogue-box').style.display = 'none';
+    return;
+  }
+  const line = dialogueQueue.shift();
+  const box = document.getElementById('dialogue-box');
+  box.style.display = 'block';
+  box.querySelector('.speaker').textContent = line.speaker || '';
+  box.querySelector('.text').textContent = line.text;
+}
+function handleDialogueAdvance() {
+  if (dialogueActive && dialogueQueue.length > 0) advanceDialogue();
+  else if (dialogueActive) {
+    dialogueActive = false;
+    document.getElementById('dialogue-box').style.display = 'none';
+  }
+}
+
+// ---- Interaction ----
+function handleInteract() {
+  if (!gameStarted || dialogueActive) return;
+  const frontR = Math.floor((player.y + (player.dir === 0 ? 20 : player.dir === 2 ? -20 : 0)) / TILE);
+  const frontC = Math.floor((player.x + (player.dir === 3 ? 20 : player.dir === 1 ? -20 : 0)) / TILE);
+
+  for (const resident of activeResidents()) {
+    if (Math.abs(frontR - resident.r) + Math.abs(frontC - resident.c) <= 2) {
+      showDialogue(resident.dialogue);
+      return;
+    }
+  }
+
+  for (const ip of interactions) {
+    if (Math.abs(frontR - ip.r) + Math.abs(frontC - ip.c) <= 2) {
+      showDialogue(ip.dialogue);
+      return;
+    }
+  }
+
+  if (frontR >= 0 && frontR < MAP_ROWS && frontC >= 0 && frontC < MAP_COLS) {
+    const tile = gameMap[frontR][frontC];
+    if (tile === T.DOOR || tile === T.CHURCH_DOOR) {
+      showDialogue([{ speaker: 'Campio', text: 'La porta è chiusa. Ma dall\'esterno si vede già tutto, è una casa davvero carina!' }]);
+    } else if (tile === T.WELL) {
+      showDialogue([
+        { speaker: 'Campio', text: 'L\'acqua del pozzo è così limpida! Guarda come brilla!' },
+        { speaker: 'Campio', text: 'Mi ricorda i pozzetti che ci sono in montagna. Bellissimo!' }
+      ]);
+    } else if (tile === T.SIGN) {
+      showDialogue([
+        { speaker: 'Campio', text: 'Il cartello è un po\' sbiadito ma riesco a leggere: "Benvenuti a Puianello!"' },
+        { speaker: 'Campio', text: 'Che accoglienza! Mi sento già a casa.' }
+      ]);
+    } else if (tile === T.BENCH) {
+      showDialogue([
+        { speaker: 'Campio', text: 'Una panchina in legno. Mi siedo un attimo... che pace!' },
+        { speaker: 'Campio', text: 'Da qui si vede tutto il paese. Momenti così sono i migliori.' }
+      ]);
+    } else if (tile === T.FLOWER || tile === T.FLOWER_RED || tile === T.FLOWER_YELLOW) {
+      showDialogue([{ speaker: 'Campio', text: 'Che fiori meravigliosi! Chiunque li abbia piantati aveva ottimo gusto.' }]);
+    } else if (tile === T.RUBBLE || tile === T.RUBBLE_PILE) {
+      showDialogue([{ speaker: 'Campio', text: 'Un po\' di macerie, ma nulla di grave. La natura prima o poi riprenderà tutto.' }]);
+    } else if (tile === T.WATER) {
+      showDialogue([
+        { speaker: 'Campio', text: 'L\'acqua del fiume è così limpida e fresca! Il cielo si riflette perfettamente.' },
+        { speaker: 'Campio', text: 'Che spettacolo di natura. Mi vengono voglia di farmi un bagno!' }
+      ]);
+    } else if (tile === T.BUSH) {
+      showDialogue([{ speaker: 'Campio', text: 'Un cespuglio bello folto e verde. La natura qui cresce forte!' }]);
+    } else if (tile === T.TREE) {
+      showDialogue([{ speaker: 'Campio', text: 'Un albero maestoso! La sua chioma è immensa. Dev\'essere vecchissimo.' }]);
+    }
+  }
+}
+
+// ---- Update ----
+function update() {
+  // Posizione degli altri giocatori: interpolazione morbida verso l'ultimo dato ricevuto.
+  remotePlayers.forEach(p => {
+    p.x += (p.targetX - p.x) * 0.25;
+    p.y += (p.targetY - p.y) * 0.25;
+    p.dir = p.targetDir;
+    p.moving = p.targetMoving;
+    p.sprinting = p.targetSprinting;
+  });
+  if (!gameStarted || dialogueActive || !gameMap || paused) return;
+  time++;
+
+  let dx = 0, dy = 0;
+  if (keys['w'] || keys['arrowup']) dy = -1;
+  if (keys['s'] || keys['arrowdown']) dy = 1;
+  if (keys['a'] || keys['arrowleft']) dx = -1;
+  if (keys['d'] || keys['arrowright']) dx = 1;
+  // Joystick virtuale (mobile): piccola zona morta al centro.
+  if (touchVector.x < -0.35) dx = -1;
+  if (touchVector.x > 0.35) dx = 1;
+  if (touchVector.y < -0.35) dy = -1;
+  if (touchVector.y > 0.35) dy = 1;
+
+  player.sprinting = (keys['shift'] || touchSprint) && player.stamina > 0 && (dx !== 0 || dy !== 0);
+  const speed = player.sprinting ? SPRINT_SPEED : PLAYER_SPEED;
+
+  if (dx !== 0 || dy !== 0) {
+    if (dx !== 0 && dy !== 0) { dx *= 0.707; dy *= 0.707; }
+    if (Math.abs(dx) > Math.abs(dy)) player.dir = dx > 0 ? 3 : 1;
+    else player.dir = dy > 0 ? 0 : 2;
+
+    player.moving = true;
+    player.frameTimer++;
+    if (player.frameTimer > 8) { player.frame = (player.frame + 1) % 4; player.frameTimer = 0; }
+
+    const newX = player.x + dx * speed;
+    const xRow = Math.max(0, Math.min(MAP_ROWS - 1, Math.floor(player.y / TILE)));
+    const xCol = Math.max(0, Math.min(MAP_COLS - 1, Math.floor(newX / TILE)));
+    const tileX = gameMap[xRow][xCol];
+    if (isWalkable(tileX)) player.x = newX;
+
+    const newY = player.y + dy * speed;
+    const yRow = Math.max(0, Math.min(MAP_ROWS - 1, Math.floor(newY / TILE)));
+    const yCol = Math.max(0, Math.min(MAP_COLS - 1, Math.floor(player.x / TILE)));
+    const tileY = gameMap[yRow][yCol];
+    if (isWalkable(tileY)) player.y = newY;
+
+    player.x = Math.max(TILE, Math.min(MAP_COLS * TILE - TILE, player.x));
+    player.y = Math.max(TILE, Math.min(MAP_ROWS * TILE - TILE, player.y));
+  } else {
+    player.moving = false;
+    player.frame = 0;
+  }
+
+  if (player.sprinting) player.stamina = Math.max(0, player.stamina - SPRINT_DRAIN);
+  else player.stamina = Math.min(100, player.stamina + SPRINT_REGEN);
+  document.getElementById('stamina-bar').style.width = player.stamina + '%';
+
+  if (keys['m']) { keys['m'] = false; toggleMinimap(); }
+
+  const targetCX = player.x - canvas.width / 2;
+  const targetCY = player.y - canvas.height / 2;
+  camera.x += (targetCX - camera.x) * CAMERA_LERP;
+  camera.y += (targetCY - camera.y) * CAMERA_LERP;
+  camera.x = Math.max(0, Math.min(MAP_COLS * TILE - canvas.width, camera.x));
+  camera.y = Math.max(0, Math.min(MAP_ROWS * TILE - canvas.height, camera.y));
+
+  // Update petals
+  petals.forEach(p => {
+    p.x += p.speedX;
+    p.y += p.speedY;
+    p.rotation += p.rotSpeed;
+    p.speedX += Math.sin(time * 0.01 + p.x * 0.005) * 0.02;
+    if (p.y > MAP_ROWS * TILE + 20) { p.y = -20; p.x = Math.random() * MAP_COLS * TILE; }
+    if (p.x > MAP_COLS * TILE + 20) { p.x = -20; }
+  });
+
+  // Update butterflies
+  butterflies.forEach(b => {
+    b.changeTimer++;
+    if (b.changeTimer > 60 + Math.random() * 120) {
+      b.speedX = (Math.random() - 0.5) * 1.5;
+      b.speedY = (Math.random() - 0.5) * 1.5;
+      b.changeTimer = 0;
+    }
+    b.x += b.speedX;
+    b.y += b.speedY;
+    b.wingPhase += 0.15;
+    if (b.x < 0) b.x = MAP_COLS * TILE;
+    if (b.x > MAP_COLS * TILE) b.x = 0;
+    if (b.y < 0) b.y = MAP_ROWS * TILE;
+    if (b.y > MAP_ROWS * TILE) b.y = 0;
+  });
+
+  // Update dust
+  dustParticles.forEach(d => {
+    d.x += d.speedX; d.y += d.speedY; d.life--;
+    if (d.life <= 0 || d.y < 0) {
+      d.x = camera.x + Math.random() * canvas.width;
+      d.y = camera.y + canvas.height;
+      d.life = 150 + Math.random() * 150;
+    }
+  });
+
+  // Invia la nostra posizione agli altri giocatori del mondo.
+  if (joinedRoom && performance.now() - lastNetSend > 70) {
+    lastNetSend = performance.now();
+    sendPosition();
+  }
+}
+
+// ---- Cache dei riquadri di mappa (prestazioni) ----
+// La mappa viene disegnata una volta sola in piccoli riquadri (chunk) e poi
+// riusata: ogni frame bastano poche drawImage invece di centinaia di tile.
+const CHUNK_TILES = 8;
+const CHUNK_PX = CHUNK_TILES * TILE;
+const MAX_CHUNKS = 48;
+const mapChunks = new Map();
+const ANIMATED_TILES = new Set([T.WATER, T.LAMP, T.INTERACT]);
+
+function getChunk(cx, cy) {
+  const key = cx + ',' + cy;
+  let chunk = mapChunks.get(key);
+  if (chunk) {
+    mapChunks.delete(key);
+    mapChunks.set(key, chunk);
+    return chunk;
+  }
+  chunk = document.createElement('canvas');
+  chunk.width = CHUNK_PX;
+  chunk.height = CHUNK_PX;
+  const cctx = chunk.getContext('2d');
+  const mainCtx = ctx;
+  ctx = cctx;
+  const r0 = cy * CHUNK_TILES;
+  const c0 = cx * CHUNK_TILES;
+  for (let dr = 0; dr < CHUNK_TILES; dr++) {
+    const r = r0 + dr;
+    if (r >= MAP_ROWS) break;
+    for (let dc = 0; dc < CHUNK_TILES; dc++) {
+      const c = c0 + dc;
+      if (c >= MAP_COLS) break;
+      const tile = gameMap[r][c];
+      if (ANIMATED_TILES.has(tile)) continue;
+      drawTile(dc * TILE, dr * TILE, tile, r, c);
+    }
+  }
+  ctx = mainCtx;
+  mapChunks.set(key, chunk);
+  if (mapChunks.size > MAX_CHUNKS) {
+    mapChunks.delete(mapChunks.keys().next().value);
+  }
+  return chunk;
+}
+
+// Gradienti riusati: si creano una volta sola, non a ogni frame.
+let sunGradient = null;
+let vignetteGradient = null;
+let gradientW = 0;
+let gradientH = 0;
+
+function ensureGradients() {
+  if (sunGradient && gradientW === canvas.width && gradientH === canvas.height) return;
+  gradientW = canvas.width;
+  gradientH = canvas.height;
+  sunGradient = ctx.createRadialGradient(canvas.width * 0.7, -100, 0, canvas.width * 0.7, -100, canvas.width * 0.8);
+  sunGradient.addColorStop(0, 'rgba(255, 248, 200, 0.12)');
+  sunGradient.addColorStop(0.5, 'rgba(255, 240, 150, 0.06)');
+  sunGradient.addColorStop(1, 'rgba(255, 240, 150, 0)');
+  vignetteGradient = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.3, canvas.width / 2, canvas.height / 2, canvas.width * 0.75);
+  vignetteGradient.addColorStop(0, 'rgba(0,0,0,0)');
+  vignetteGradient.addColorStop(1, 'rgba(0,20,10,0.2)');
+}
+
+// ---- Render ----
+function render() {
+  ctx.fillStyle = '#87ceeb';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (!gameMap) return;
+
+  const camX = Math.round(camera.x);
+  const camY = Math.round(camera.y);
+
+  // Mappa statica: un drawImage per riquadro visibile (circa 4-12 in tutto).
+  const maxCx = Math.ceil(MAP_COLS / CHUNK_TILES) - 1;
+  const maxCy = Math.ceil(MAP_ROWS / CHUNK_TILES) - 1;
+  const firstCx = Math.max(0, Math.floor(camX / CHUNK_PX));
+  const lastCx = Math.min(maxCx, Math.floor((camX + canvas.width) / CHUNK_PX));
+  const firstCy = Math.max(0, Math.floor(camY / CHUNK_PX));
+  const lastCy = Math.min(maxCy, Math.floor((camY + canvas.height) / CHUNK_PX));
+  for (let cy = firstCy; cy <= lastCy; cy++) {
+    for (let cx = firstCx; cx <= lastCx; cx++) {
+      ctx.drawImage(getChunk(cx, cy), cx * CHUNK_PX - camX, cy * CHUNK_PX - camY);
+    }
+  }
+
+  // Tile animati (acqua, lampioni, altare) e scintilla del pozzo.
+  const vStartCol = Math.max(0, Math.floor(camX / TILE));
+  const vEndCol = Math.min(MAP_COLS - 1, Math.floor((camX + canvas.width - 1) / TILE));
+  const vStartRow = Math.max(0, Math.floor(camY / TILE));
+  const vEndRow = Math.min(MAP_ROWS - 1, Math.floor((camY + canvas.height - 1) / TILE));
+  for (let r = vStartRow; r <= vEndRow; r++) {
+    for (let c = vStartCol; c <= vEndCol; c++) {
+      const tile = gameMap[r][c];
+      const sx = c * TILE - camX;
+      const sy = r * TILE - camY;
+      if (ANIMATED_TILES.has(tile)) {
+        drawTile(sx, sy, tile, r, c);
+      } else if (tile === T.WELL && Math.floor(time / 20) % 3 === 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        ctx.fillRect(sx + 16, sy + 24, 2, 2);
+      }
+    }
+  }
+
+  // Interaction highlights
+  interactions.forEach(ip => {
+    const sx = ip.c * TILE - camera.x;
+    const sy = ip.r * TILE - camera.y;
+    if (sx > -TILE && sx < canvas.width + TILE && sy > -TILE && sy < canvas.height + TILE) {
+      const pulse = 0.15 + Math.sin(time * 0.03) * 0.1;
+      ctx.fillStyle = `rgba(255, 235, 59, ${pulse})`;
+      ctx.fillRect(sx - 2, sy - 2, TILE + 4, TILE + 4);
+    }
+  });
+
+  drawResidents();
+  drawRemotePlayers();
+  drawPlayer();
+
+  // Petals
+  petals.forEach(p => {
+    const sx = p.x - camera.x;
+    const sy = p.y - camera.y;
+    if (sx > -20 && sx < canvas.width + 20 && sy > -20 && sy < canvas.height + 20) {
+      ctx.save();
+      ctx.globalAlpha = p.opacity;
+      ctx.translate(sx, sy);
+      ctx.rotate(p.rotation);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.size, p.size * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+
+  // Butterflies
+  butterflies.forEach(b => {
+    const sx = b.x - camera.x;
+    const sy = b.y - camera.y;
+    if (sx > -20 && sx < canvas.width + 20 && sy > -20 && sy < canvas.height + 20) {
+      ctx.save();
+      ctx.translate(sx, sy);
+      const wing = Math.sin(b.wingPhase) * 0.8;
+      ctx.fillStyle = b.color;
+      ctx.globalAlpha = 0.8;
+      // Left wing
+      ctx.save();
+      ctx.scale(Math.abs(wing), 1);
+      ctx.beginPath();
+      ctx.ellipse(-b.size * 0.6, 0, b.size, b.size * 0.6, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // Right wing
+      ctx.save();
+      ctx.scale(Math.abs(wing), 1);
+      ctx.beginPath();
+      ctx.ellipse(b.size * 0.6, 0, b.size, b.size * 0.6, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // Body
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#333';
+      ctx.fillRect(-1, -b.size * 0.4, 2, b.size * 0.8);
+      ctx.restore();
+    }
+  });
+
+  // Dust (golden pollen)
+  dustParticles.forEach(d => {
+    const sx = d.x - camera.x;
+    const sy = d.y - camera.y;
+    if (sx > -5 && sx < canvas.width + 5 && sy > -5 && sy < canvas.height + 5) {
+      ctx.globalAlpha = d.opacity * (d.life / 200);
+      ctx.fillStyle = '#fff59d';
+      ctx.beginPath();
+      ctx.arc(sx, sy, d.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  ctx.globalAlpha = 1;
+
+  // Luce del sole e vignettatura (gradienti già pronti)
+  ensureGradients();
+  ctx.fillStyle = sunGradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  drawVignette();
+
+  if (showMinimap) drawMinimap();
+}
+
+function drawTile(sx, sy, tile, r, c) {
+  const s = TILE;
+  switch (tile) {
+    case T.GRASS:
+      ctx.fillStyle = '#4caf50';
+      ctx.fillRect(sx, sy, s, s);
+      if ((r + c) % 3 === 0) {
+        ctx.fillStyle = '#66bb6a';
+        ctx.fillRect(sx + 5, sy + 10, 2, 4);
+        ctx.fillRect(sx + 25, sy + 20, 2, 4);
+      }
+      if ((r + c) % 5 === 0) {
+        ctx.fillStyle = '#81c784';
+        ctx.fillRect(sx + 15, sy + 5, 2, 5);
+      }
+      if ((r + c) % 7 === 0) {
+        ctx.fillStyle = '#a5d6a7';
+        ctx.fillRect(sx + 30, sy + 28, 2, 3);
+      }
+      break;
+
+    case T.WALL:
+      ctx.fillStyle = '#c4956a';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#b8866a';
+      ctx.fillRect(sx, sy, s, 1);
+      ctx.fillRect(sx, sy + s/2, s, 1);
+      if (r % 2 === 0) {
+        ctx.fillRect(sx + s/2, sy, 1, s/2);
+        ctx.fillRect(sx, sy + s/2, 1, s/2);
+      } else {
+        ctx.fillRect(sx + s/4, sy, 1, s/2);
+        ctx.fillRect(sx + 3*s/4, sy + s/2, 1, s/2);
+      }
+      ctx.fillStyle = 'rgba(0,0,0,0.1)';
+      ctx.fillRect(sx, sy + s - 2, s, 2);
+      break;
+
+    case T.FLOOR:
+      ctx.fillStyle = '#deb887';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#d2a86e';
+      ctx.fillRect(sx + 1, sy + 1, s/2 - 1, s/2 - 1);
+      ctx.fillRect(sx + s/2 + 1, sy + s/2 + 1, s/2 - 2, s/2 - 2);
+      break;
+
+    case T.ROAD:
+      ctx.fillStyle = '#b8a88a';
+      ctx.fillRect(sx, sy, s, s);
+      if ((r * 7 + c * 13) % 11 === 0) {
+        ctx.strokeStyle = '#a09878';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(sx + 5, sy + 10);
+        ctx.lineTo(sx + 20, sy + 25);
+        ctx.lineTo(sx + 35, sy + 20);
+        ctx.stroke();
+      }
+      break;
+
+    case T.RUBBLE:
+      ctx.fillStyle = '#8d6e3c';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#a09080';
+      ctx.fillRect(sx + 3, sy + 8, 10, 8);
+      ctx.fillRect(sx + 18, sy + 5, 12, 10);
+      ctx.fillRect(sx + 10, sy + 22, 8, 6);
+      break;
+
+    case T.WATER: {
+      const waveOff = Math.sin(time * 0.02 + r * 0.5 + c * 0.3) * 3;
+      ctx.fillStyle = `rgb(${70 + waveOff}, ${180 + waveOff}, ${230 + waveOff})`;
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.15 + Math.sin(time * 0.03 + c) * 0.08})`;
+      ctx.fillRect(sx + 5, sy + 10 + waveOff, 15, 2);
+      ctx.fillRect(sx + 20, sy + 25 - waveOff, 12, 2);
+      // Sparkle
+      if ((r + c + Math.floor(time / 30)) % 4 === 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.fillRect(sx + 15, sy + 15, 3, 3);
+      }
+      break;
+    }
+
+    case T.DOOR:
+      ctx.fillStyle = '#deb887';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#8d6e3c';
+      ctx.fillRect(sx + 8, sy + 2, 24, 36);
+      ctx.fillStyle = '#7a5c30';
+      ctx.fillRect(sx + 10, sy + 4, 20, 32);
+      ctx.fillStyle = '#d4a040';
+      ctx.fillRect(sx + 26, sy + 20, 3, 3);
+      break;
+
+    case T.CHURCH_DOOR:
+      ctx.fillStyle = '#c4956a';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#6d4c2a';
+      ctx.fillRect(sx + 6, sy, 28, 38);
+      ctx.beginPath();
+      ctx.arc(sx + 20, sy + 5, 14, Math.PI, 0);
+      ctx.fillStyle = '#8d6e3c';
+      ctx.fill();
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(sx + 18, sy + 10, 4, 14);
+      ctx.fillRect(sx + 13, sy + 15, 14, 3);
+      break;
+
+    case T.INTERACT:
+      ctx.fillStyle = '#deb887';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#d4c5a0';
+      ctx.fillRect(sx + 5, sy + 10, 30, 25);
+      ctx.fillStyle = '#e8dcc0';
+      ctx.fillRect(sx + 7, sy + 12, 26, 21);
+      // Candle glow
+      const candleGlow = 0.15 + Math.sin(time * 0.02) * 0.05;
+      const cg = ctx.createRadialGradient(sx + 20, sy + 14, 0, sx + 20, sy + 14, 15);
+      cg.addColorStop(0, `rgba(255, 200, 50, ${candleGlow})`);
+      cg.addColorStop(1, 'rgba(255, 200, 50, 0)');
+      ctx.fillStyle = cg;
+      ctx.fillRect(sx + 5, sy + 0, 30, 30);
+      break;
+
+    case T.TREE:
+      ctx.fillStyle = '#6d4c2a';
+      ctx.fillRect(sx + 15, sy + 22, 10, 18);
+      ctx.fillStyle = '#43a047';
+      ctx.beginPath();
+      ctx.arc(sx + 20, sy + 14, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#66bb6a';
+      ctx.beginPath();
+      ctx.arc(sx + 16, sy + 12, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#81c784';
+      ctx.beginPath();
+      ctx.arc(sx + 24, sy + 10, 7, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+
+    case T.LAMP:
+      ctx.fillStyle = '#b8a88a';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#757575';
+      ctx.fillRect(sx + 18, sy + 5, 4, 30);
+      ctx.fillStyle = '#9e9e9e';
+      ctx.fillRect(sx + 12, sy + 2, 16, 6);
+      const lampGlow = 0.12 + Math.sin(time * 0.01) * 0.04;
+      const lampGrad = ctx.createRadialGradient(sx + 20, sy + 10, 0, sx + 20, sy + 10, 50);
+      lampGrad.addColorStop(0, `rgba(255, 240, 150, ${lampGlow})`);
+      lampGrad.addColorStop(1, 'rgba(255, 240, 150, 0)');
+      ctx.fillStyle = lampGrad;
+      ctx.fillRect(sx - 30, sy - 40, 80, 80);
+      break;
+
+    case T.FENCE:
+      ctx.fillStyle = '#4caf50';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#8d6e3c';
+      ctx.fillRect(sx + 2, sy + 10, 4, 25);
+      ctx.fillRect(sx + 18, sy + 10, 4, 25);
+      ctx.fillRect(sx + 34, sy + 10, 4, 25);
+      ctx.fillRect(sx, sy + 18, TILE, 3);
+      ctx.fillRect(sx, sy + 28, TILE, 3);
+      break;
+
+    case T.BRIDGE:
+      ctx.fillStyle = '#4fc3f7';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#a08060';
+      ctx.fillRect(sx + 2, sy + 2, s - 4, s - 4);
+      ctx.fillStyle = '#8d6e3c';
+      for (let i = 0; i < 5; i++) ctx.fillRect(sx + 2 + i * 8, sy + 2, 6, s - 4);
+      ctx.fillStyle = '#6d4c2a';
+      ctx.fillRect(sx, sy, s, 3);
+      ctx.fillRect(sx, sy + s - 3, s, 3);
+      break;
+
+    case T.DEBRIS:
+      ctx.fillStyle = '#b8a88a';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#a09080';
+      ctx.fillRect(sx + 5, sy + 12, 8, 6);
+      ctx.fillRect(sx + 20, sy + 8, 10, 8);
+      break;
+
+    case T.SIGN:
+      ctx.fillStyle = '#b8a88a';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#8d6e3c';
+      ctx.fillRect(sx + 17, sy + 15, 6, 22);
+      ctx.fillStyle = '#a08060';
+      ctx.fillRect(sx + 5, sy + 5, 30, 14);
+      ctx.fillStyle = '#6d4c2a';
+      ctx.fillRect(sx + 9, sy + 8, 18, 2);
+      ctx.fillRect(sx + 9, sy + 13, 12, 2);
+      break;
+
+    case T.WELL:
+      ctx.fillStyle = '#deb887';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#9e9e9e';
+      ctx.fillRect(sx + 4, sy + 14, 32, 22);
+      ctx.fillStyle = '#bdbdbd';
+      ctx.fillRect(sx + 6, sy + 16, 28, 18);
+      ctx.fillStyle = '#4fc3f7';
+      ctx.fillRect(sx + 10, sy + 20, 20, 12);
+      ctx.fillStyle = '#8d6e3c';
+      ctx.fillRect(sx + 8, sy + 2, 3, 14);
+      ctx.fillRect(sx + 29, sy + 2, 3, 14);
+      ctx.fillRect(sx + 4, sy, 32, 4);
+      // Water sparkle
+      if (Math.floor(time / 20) % 3 === 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        ctx.fillRect(sx + 16, sy + 24, 2, 2);
+      }
+      break;
+
+    case T.FLOWER:
+      ctx.fillStyle = '#4caf50';
+      ctx.fillRect(sx, sy, s, s);
+      // Stem
+      ctx.fillStyle = '#388e3c';
+      ctx.fillRect(sx + 18, sy + 20, 3, 15);
+      // Petals
+      ctx.fillStyle = '#e91e63';
+      ctx.beginPath(); ctx.arc(sx + 20, sy + 16, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f48fb1';
+      ctx.beginPath(); ctx.arc(sx + 17, sy + 14, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 23, sy + 14, 4, 0, Math.PI * 2); ctx.fill();
+      // Center
+      ctx.fillStyle = '#ffeb3b';
+      ctx.beginPath(); ctx.arc(sx + 20, sy + 16, 2, 0, Math.PI * 2); ctx.fill();
+      break;
+
+    case T.FLOWER_RED:
+      ctx.fillStyle = '#4caf50';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#388e3c';
+      ctx.fillRect(sx + 18, sy + 22, 3, 13);
+      ctx.fillStyle = '#f44336';
+      ctx.beginPath(); ctx.arc(sx + 20, sy + 16, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ef5350';
+      ctx.beginPath(); ctx.arc(sx + 17, sy + 13, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 23, sy + 13, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff176';
+      ctx.beginPath(); ctx.arc(sx + 20, sy + 16, 2.5, 0, Math.PI * 2); ctx.fill();
+      break;
+
+    case T.FLOWER_YELLOW:
+      ctx.fillStyle = '#4caf50';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#388e3c';
+      ctx.fillRect(sx + 18, sy + 22, 3, 13);
+      ctx.fillStyle = '#ffeb3b';
+      ctx.beginPath(); ctx.arc(sx + 20, sy + 16, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff59d';
+      ctx.beginPath(); ctx.arc(sx + 17, sy + 13, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 23, sy + 13, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff8f00';
+      ctx.beginPath(); ctx.arc(sx + 20, sy + 16, 2.5, 0, Math.PI * 2); ctx.fill();
+      break;
+
+    case T.BUSH:
+      ctx.fillStyle = '#4caf50';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#2e7d32';
+      ctx.beginPath();
+      ctx.arc(sx + 14, sy + 24, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#43a047';
+      ctx.beginPath();
+      ctx.arc(sx + 26, sy + 20, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#66bb6a';
+      ctx.beginPath();
+      ctx.arc(sx + 20, sy + 16, 8, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+
+    case T.STATUE:
+      ctx.fillStyle = '#deb887';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#bcaaa4';
+      ctx.fillRect(sx + 8, sy + 22, 24, 16);
+      ctx.fillStyle = '#d7ccc8';
+      ctx.fillRect(sx + 10, sy + 24, 20, 12);
+      ctx.fillStyle = '#e0d5c8';
+      ctx.fillRect(sx + 14, sy + 8, 12, 16);
+      ctx.beginPath();
+      ctx.arc(sx + 20, sy + 6, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(sx + 8, sy + 12, 6, 3);
+      ctx.fillRect(sx + 26, sy + 12, 6, 3);
+      break;
+
+    case T.BENCH:
+      ctx.fillStyle = '#b8a88a';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#8d6e3c';
+      ctx.fillRect(sx + 4, sy + 20, 32, 6);
+      ctx.fillStyle = '#795548';
+      ctx.fillRect(sx + 4, sy + 12, 32, 4);
+      ctx.fillStyle = '#6d4c2a';
+      ctx.fillRect(sx + 6, sy + 26, 3, 10);
+      ctx.fillRect(sx + 31, sy + 26, 3, 10);
+      break;
+
+    case T.BROKEN_WALL:
+      ctx.fillStyle = '#4caf50';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#c4956a';
+      ctx.fillRect(sx + 5, sy + 15, 30, 25);
+      ctx.fillRect(sx + 5, sy + 10, 15, 5);
+      ctx.fillRect(sx + 25, sy + 12, 10, 3);
+      break;
+
+    default:
+      ctx.fillStyle = '#87ceeb';
+      ctx.fillRect(sx, sy, s, s);
+  }
+}
+
+function drawResidents() {
+  activeResidents().forEach(resident => {
+    const sx = resident.c * TILE + TILE / 2 - camera.x;
+    const sy = resident.r * TILE + TILE / 2 - camera.y;
+    if (sx < -30 || sx > canvas.width + 30 || sy < -40 || sy > canvas.height + 40) return;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(sx, sy + 18, 9, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Residenti: personaggi amichevoli con colori personalizzati.
+    const height = resident.height || 24;
+    const isMale = resident.gender === 'male';
+    const bodyTop = sy - height * 0.45;
+    const bodyHeight = height * 0.55;
+    const legTop = sy + bodyHeight * 0.1;
+    const legHeight = height * 0.42;
+
+    // Corpo e abiti: Nizzo in nero, Grinch con completo maschile scuro.
+    ctx.fillStyle = resident.shirtColor;
+    ctx.fillRect(sx - (isMale ? 7 : 6), bodyTop, isMale ? 14 : 12, bodyHeight);
+    ctx.fillStyle = resident.pantsColor || (isMale ? '#42a5f5' : '#42a5f5');
+    ctx.fillRect(sx - 7, legTop, 6, legHeight);
+    ctx.fillRect(sx + 1, legTop, 6, legHeight);
+    if (resident.outfit === 'man') {
+      ctx.fillStyle = '#eeeeee';
+      ctx.fillRect(sx - 1, bodyTop + 2, 2, bodyHeight - 4);
+      ctx.fillStyle = '#c62828';
+      ctx.fillRect(sx - 1, bodyTop + 5, 2, 5);
+    }
+    ctx.fillStyle = '#ffcc80';
+    ctx.fillRect(sx - 5, bodyTop - 12, 10, 11);
+    ctx.fillStyle = resident.hairColor;
+    ctx.beginPath();
+    ctx.arc(sx, bodyTop - 12, isMale ? 7 : 8, Math.PI, Math.PI * 2);
+    ctx.fill();
+    if (!isMale) {
+      ctx.fillRect(sx - 8, bodyTop - 12, 3, 12);
+      ctx.fillRect(sx + 5, bodyTop - 12, 3, 12);
+    }
+    ctx.fillStyle = '#5d4037';
+    ctx.fillRect(sx - 3, sy - 10, 2, 2);
+    ctx.fillRect(sx + 2, sy - 10, 2, 2);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(sx - 7, legTop + legHeight, 6, 3);
+    ctx.fillRect(sx + 1, legTop + legHeight, 6, 3);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px Georgia';
+    ctx.textAlign = 'center';
+    ctx.fillText(resident.name, sx, sy - 28);
+    ctx.textAlign = 'start';
+  });
+}
+
+// Disegna un personaggio (Campio, Nizzo, Fitfede) sul contesto indicato.
+function drawCharacter(c, sx, sy, ch, dir, moving, t, showName, sprinting) {
+  const isFemale = ch.gender === 'female';
+  const bob = moving ? Math.sin(t * 0.15) * 1.5 : 0;
+  const legSpread = moving ? Math.sin(t * 0.15) * 3 : 0;
+  const armSwing = moving ? Math.sin(t * 0.15) * 4 : 0;
+
+  // Ombra
+  c.fillStyle = 'rgba(0,0,0,0.2)';
+  c.beginPath();
+  c.ellipse(sx, sy + 21, 8, 3, 0, 0, Math.PI * 2);
+  c.fill();
+
+  // Gambe
+  c.fillStyle = ch.pants;
+  c.fillRect(sx - 4 - legSpread, sy + 9 + bob, 4, 12);
+  c.fillRect(sx + legSpread, sy + 9 + bob, 4, 12);
+
+  // Scarpe
+  c.fillStyle = ch.shoes;
+  c.fillRect(sx - 5 - legSpread, sy + 21 + bob, 5, 3);
+  c.fillRect(sx + legSpread, sy + 21 + bob, 5, 3);
+
+  // Busto
+  c.fillStyle = ch.shirt;
+  c.fillRect(sx - 5, sy - 6 + bob, 10, 17);
+
+  // Braccia
+  c.fillRect(sx - 8, sy - 3 + bob + armSwing, 3, 12);
+  c.fillRect(sx + 5, sy - 3 + bob - armSwing, 3, 12);
+
+  // Mani
+  c.fillStyle = ch.skin;
+  c.fillRect(sx - 8, sy + 8 + bob + armSwing, 3, 3);
+  c.fillRect(sx + 5, sy + 8 + bob - armSwing, 3, 3);
+
+  // Testa
+  c.fillRect(sx - 4, sy - 17 + bob, 8, 11);
+
+  // Capelli
+  c.fillStyle = ch.hair;
+  c.beginPath();
+  c.arc(sx, sy - 16 + bob, isFemale ? 7 : 6, Math.PI, Math.PI * 2);
+  c.fill();
+  c.fillRect(sx - (isFemale ? 6 : 5), sy - 17 + bob, isFemale ? 12 : 10, 3);
+  if (isFemale) {
+    c.fillRect(sx - 7, sy - 16 + bob, 2, 12);
+    c.fillRect(sx + 5, sy - 16 + bob, 2, 12);
+  }
+
+  // Viso
+  if (dir === 2) {
+    c.fillStyle = ch.hair;
+    c.fillRect(sx - 4, sy - 17 + bob, 8, 6);
+  } else {
+    c.fillStyle = '#1a1008';
+    if (dir === 0) {
+      c.fillRect(sx - 3, sy - 12 + bob, 2, 2);
+      c.fillRect(sx + 1, sy - 12 + bob, 2, 2);
+      c.fillStyle = '#d4886a';
+      c.fillRect(sx - 1, sy - 10 + bob, 3, 1);
+    } else if (dir === 1) {
+      c.fillRect(sx - 4, sy - 12 + bob, 2, 2);
+    } else {
+      c.fillRect(sx + 2, sy - 12 + bob, 2, 2);
+    }
+  }
+
+  // Nome sopra la testa
+  if (showName) {
+    c.font = 'bold 12px Georgia';
+    c.textAlign = 'center';
+    c.lineWidth = 3;
+    c.strokeStyle = 'rgba(0,0,0,0.55)';
+    c.strokeText(ch.name, sx, sy - 27);
+    c.fillStyle = '#fff';
+    c.fillText(ch.name, sx, sy - 27);
+    c.textAlign = 'start';
+  }
+
+  // Scintille quando si corre
+  if (sprinting) {
+    c.save();
+    c.globalAlpha = 0.4;
+    for (let i = 0; i < 4; i++) {
+      const ox = (Math.random() - 0.5) * 14;
+      const oy = Math.random() * 10;
+      c.fillStyle = ['#ffeb3b', '#ff9800', '#4caf50', '#2196f3'][i];
+      c.beginPath();
+      c.arc(sx + ox, sy + 15 + oy, 1.5, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+  }
+}
+
+function drawRemotePlayers() {
+  remotePlayers.forEach(rp => {
+    const ch = CHARACTERS[rp.character];
+    if (!ch) return;
+    const sx = rp.x - camera.x;
+    const sy = rp.y - camera.y;
+    if (sx < -40 || sx > canvas.width + 40 || sy < -50 || sy > canvas.height + 50) return;
+    drawCharacter(ctx, sx, sy, ch, rp.dir, rp.moving, time + rp.x * 0.01, true, rp.sprinting);
+  });
+}
+
+function drawPlayer() {
+  const ch = CHARACTERS[myCharId];
+  if (!ch) return;
+  const sx = player.x - camera.x;
+  const sy = player.y - camera.y;
+  drawCharacter(ctx, sx, sy, ch, player.dir, player.moving, time, true, player.sprinting);
+}
+
+function drawVignette() {
+  ensureGradients();
+  ctx.fillStyle = vignetteGradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+// La minimappa viene disegnata una volta in un canvas nascosto;
+// a ogni frame si aggiungono solo i puntini dei giocatori.
+const MINIMAP_SIZE = 150;
+let minimapBase = null;
+
+function buildMinimapBase() {
+  minimapBase = document.createElement('canvas');
+  minimapBase.width = MINIMAP_SIZE;
+  minimapBase.height = MINIMAP_SIZE;
+  const mctx = minimapBase.getContext('2d');
+  const scale = Math.min(MINIMAP_SIZE / MAP_COLS, MINIMAP_SIZE / MAP_ROWS);
+  const cell = Math.ceil(scale);
+  mctx.fillStyle = 'rgba(20, 60, 20, 1)';
+  mctx.fillRect(0, 0, MINIMAP_SIZE, MINIMAP_SIZE);
+  const palette = {
+    [T.WALL]: '#c4956a', [T.ROAD]: '#b8a88a', [T.WATER]: '#4fc3f7',
+    [T.FLOOR]: '#deb887', [T.TREE]: '#2e7d32', [T.GRASS]: '#4caf50',
+    [T.FLOWER]: '#e91e63', [T.FLOWER_RED]: '#e91e63', [T.FLOWER_YELLOW]: '#e91e63',
+    [T.CHURCH_DOOR]: '#ffd54f',
+  };
+  for (let r = 0; r < MAP_ROWS; r++) {
+    for (let c = 0; c < MAP_COLS; c++) {
+      const color = palette[gameMap[r][c]];
+      if (color) {
+        mctx.fillStyle = color;
+        mctx.fillRect(c * scale, r * scale, cell, cell);
+      }
+    }
+  }
+  mctx.fillStyle = '#ffeb3b';
+  interactions.forEach(ip => {
+    mctx.fillRect(ip.c * scale - 1, ip.r * scale - 1, 3, 3);
+  });
+}
+
+function drawMinimap() {
+  if (!gameMap) return;
+  const scale = Math.min(MINIMAP_SIZE / MAP_COLS, MINIMAP_SIZE / MAP_ROWS);
+  if (!minimapBase) buildMinimapBase();
+  minimapCtx.drawImage(minimapBase, 0, 0);
+
+  remotePlayers.forEach(p => {
+    const ch = CHARACTERS[p.character];
+    minimapCtx.fillStyle = ch ? ch.shirt : '#ff7043';
+    minimapCtx.fillRect(p.x / TILE * scale - 1.5, p.y / TILE * scale - 1.5, 4, 4);
+  });
+
+  const pr = player.y / TILE * scale;
+  const pc = player.x / TILE * scale;
+  minimapCtx.fillStyle = '#fff';
+  minimapCtx.fillRect(pc - 2, pr - 2, 5, 5);
+}
+
+// ============================================================
+//  MULTIPLAYER — stanze con codice
+// ============================================================
+
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let mqtt = null;
+let netMode = 'offline'; // 'online' (relay pubblico) | 'offline' (solitaria)
+let connecting = false;
+let leaving = false;
+let myId = null;
+let myCharId = null;
+let hostId = null;
+let roomCode = null;
+let joinedRoom = false;
+let selectedChar = 'campio';
+let lastNetSend = 0;
+let roomPlayers = [];
+const presence = new Map();
+let presenceTimer = null;
+let cleanupTimer = null;
+let mqttPingTimer = null;
+let probeResolve = null;
+let probeMaxTimer = null;
+let probeSettleTimer = null;
+let lastRoomSig = '';
+let lastStateKey = '';
+const takenChars = new Set();
+const remotePlayers = new Map();
+
+const titleScreen = document.getElementById('title-screen');
+const lobbyScreen = document.getElementById('lobby-screen');
+const setupError = document.getElementById('setup-error');
+const codeInput = document.getElementById('code-input');
+const createBtn = document.getElementById('create-btn');
+const joinBtn = document.getElementById('join-btn');
+const roomBadge = document.getElementById('room-badge');
+const lobbyPlayers = document.getElementById('lobby-players');
+const roomCodeEl = document.getElementById('room-code');
+
+function setError(message) {
+  setupError.textContent = message || '';
+  setupError.style.display = message ? 'block' : 'none';
+}
+
+function setBusy(busy) {
+  createBtn.disabled = busy;
+  joinBtn.disabled = busy;
+  const soloBtn = document.getElementById('solo-btn');
+  if (soloBtn) soloBtn.disabled = busy;
+  createBtn.textContent = busy ? 'Connessione…' : 'Crea un nuovo mondo';
+  joinBtn.textContent = busy ? 'Connessione…' : 'Entra nel mondo';
+}
+
+function spawnFor(character) {
+  if (character === 'nizzo') return { x: 28 * TILE + TILE / 2, y: 26 * TILE + TILE / 2 };
+  if (character === 'fitfede') return { x: 32 * TILE + TILE / 2, y: 26 * TILE + TILE / 2 };
+  if (character === 'allepalle') return { x: 31 * TILE + TILE / 2, y: 27 * TILE + TILE / 2 };
+  return { x: 30 * TILE + TILE / 2, y: 26 * TILE + TILE / 2 };
+}
+
+function renderCards() {
+  const wrap = document.getElementById('character-cards');
+  wrap.innerHTML = '';
+  CHARACTER_LIST.forEach(ch => {
+    const taken = takenChars.has(ch.id);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'char-card' + (selectedChar === ch.id && !taken ? ' selected' : '') + (taken ? ' taken' : '');
+    card.disabled = taken;
+
+    const cv = document.createElement('canvas');
+    cv.width = 72;
+    cv.height = 72;
+    const c = cv.getContext('2d');
+    c.fillStyle = 'rgba(255,255,255,0.22)';
+    c.beginPath();
+    c.arc(36, 36, 33, 0, Math.PI * 2);
+    c.fill();
+    drawCharacter(c, 36, 42, ch, 0, false, 0, false, false);
+    card.appendChild(cv);
+
+    const name = document.createElement('div');
+    name.className = 'char-name';
+    name.textContent = ch.name;
+    card.appendChild(name);
+
+    const status = document.createElement('div');
+    status.className = 'char-status';
+    status.textContent = taken ? 'Già scelto' : (selectedChar === ch.id ? 'Selezionato' : 'Libero');
+    card.appendChild(status);
+
+    card.addEventListener('click', () => {
+      if (takenChars.has(ch.id)) return;
+      selectedChar = ch.id;
+      renderCards();
+    });
+    wrap.appendChild(card);
+  });
+}
+
+function renderLobby(players, hostId) {
+  lobbyPlayers.innerHTML = '';
+  players.forEach(p => {
+    const ch = CHARACTERS[p.character] || CHARACTERS.campio;
+    const li = document.createElement('li');
+    const left = document.createElement('span');
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.style.background = ch.shirt;
+    left.appendChild(dot);
+    left.appendChild(document.createTextNode(ch.name + (p.id === myId ? ' (tu)' : '')));
+    li.appendChild(left);
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = p.id === hostId ? 'CREATORE' : 'ESPLORATORE';
+    li.appendChild(tag);
+    lobbyPlayers.appendChild(li);
+  });
+}
+
+function updateBadge(players) {
+  if (!roomCode) {
+    roomBadge.style.display = 'none';
+    return;
+  }
+  const names = players.map(p => (CHARACTERS[p.character] || {}).name).filter(Boolean);
+  roomBadge.innerHTML = 'CODICE MONDO: <b>' + roomCode + '</b> · ' + names.join(', ');
+  roomBadge.style.display = gameStarted ? 'block' : 'none';
+}
+
+// ============================================================
+//  RETE — nessun server da avviare, tutto in questo file
+//  I messaggi passano da un relay pubblico gratuito MQTT su WebSocket.
+//  Il codice del mondo è la chiave: topic "campio/v1/<CODICE>".
+//  Senza internet resta la modalità solitaria.
+// ============================================================
+const MQTT_BROKERS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+];
+const TOPIC_PREFIX = 'campio/v1/';
+const te = new TextEncoder();
+const td = new TextDecoder();
+
+function concatBytes(arrays) {
+  let len = 0;
+  for (const a of arrays) len += a.length;
+  const out = new Uint8Array(len);
+  let off = 0;
+  for (const a of arrays) { out.set(a, off); off += a.length; }
+  return out;
+}
+
+function encodeRemainingLength(n) {
+  const bytes = [];
+  do {
+    let b = n % 128;
+    n = Math.floor(n / 128);
+    if (n > 0) b |= 128;
+    bytes.push(b);
+  } while (n > 0);
+  return new Uint8Array(bytes);
+}
+
+function mqttPacket(headerByte, parts) {
+  const body = concatBytes(parts);
+  return concatBytes([new Uint8Array([headerByte]), encodeRemainingLength(body.length), body]);
+}
+
+function encodeString(str) {
+  const b = te.encode(str);
+  const out = new Uint8Array(2 + b.length);
+  out[0] = b.length >> 8;
+  out[1] = b.length & 255;
+  out.set(b, 2);
+  return out;
+}
+
+function connectPacket(clientId) {
+  const vh = new Uint8Array([0, 4, 77, 81, 84, 84, 4, 2, 0, 60]);
+  return mqttPacket(0x10, [vh, encodeString(clientId)]);
+}
+
+function subscribePacket(topic, packetId) {
+  return mqttPacket(0x82, [new Uint8Array([packetId >> 8, packetId & 255]), encodeString(topic), new Uint8Array([0])]);
+}
+
+function publishPacket(topic, text) {
+  return mqttPacket(0x30, [encodeString(topic), te.encode(text)]);
+}
+
+function decodeRemainingLength(buf, pos) {
+  let multiplier = 1;
+  let value = 0;
+  let consumed = 0;
+  let byte;
+  do {
+    if (pos + consumed >= buf.length) return null;
+    byte = buf[pos + consumed];
+    value += (byte & 127) * multiplier;
+    multiplier *= 128;
+    consumed++;
+    if (consumed > 4) return null;
+  } while ((byte & 128) !== 0);
+  return { value, consumed };
+}
+
+function toBytes(data) {
+  if (!data) return null;
+  if (ArrayBuffer.isView(data)) return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  const tag = Object.prototype.toString.call(data);
+  if (tag === '[object ArrayBuffer]' || tag === '[object SharedArrayBuffer]') return new Uint8Array(data);
+  return null;
+}
+
+// Client MQTT 3.1.1 minimo su WebSocket (solo QoS 0, quanto serve al gioco).
+function mqttConnect() {
+  const clientId = 'campio_' + randomId(14);
+  let index = 0;
+  return new Promise((resolve, reject) => {
+    const tryNext = () => {
+      if (index >= MQTT_BROKERS.length) {
+        reject(new Error('Relay non raggiungibile'));
+        return;
+      }
+      const url = MQTT_BROKERS[index++];
+      let ws;
+      try {
+        ws = new WebSocket(url, 'mqtt');
+      } catch (e) {
+        tryNext();
+        return;
+      }
+      try { ws.binaryType = 'arraybuffer'; } catch (e) {}
+      let settled = false;
+      let buffer = new Uint8Array(0);
+      const fail = () => {
+        clearTimeout(timer);
+        if (settled) return;
+        settled = true;
+        try { ws.close(); } catch (e) {}
+        tryNext();
+      };
+      const timer = setTimeout(fail, 4500);
+      const conn = {
+        ws,
+        onMessage: null,
+        sendRaw(bytes) { if (ws.readyState === 1) ws.send(bytes); },
+        publish(topic, text) { conn.sendRaw(publishPacket(topic, text)); },
+        subscribe(topic) { conn.sendRaw(subscribePacket(topic, 1)); },
+        close() {
+          try { conn.sendRaw(new Uint8Array([0xe0, 0])); } catch (e) {}
+          try { ws.close(); } catch (e) {}
+          if (mqtt === conn) mqtt = null;
+        },
+      };
+      ws.addEventListener('open', () => {
+        conn.sendRaw(connectPacket(clientId));
+      });
+      ws.addEventListener('message', ev => {
+        const chunk = toBytes(ev.data);
+        if (!chunk) return;
+        buffer = concatBytes([buffer, chunk]);
+        let pos = 0;
+        while (buffer.length - pos >= 2) {
+          const rl = decodeRemainingLength(buffer, pos + 1);
+          if (!rl) break;
+          const total = pos + 1 + rl.consumed + rl.value;
+          if (buffer.length < total) break;
+          const header = buffer[pos];
+          const body = buffer.subarray(pos + 1 + rl.consumed, total);
+          pos = total;
+          const type = header >> 4;
+          if (type === 2) {
+            clearTimeout(timer);
+            if (body[1] !== 0) { fail(); return; }
+            if (!settled) {
+              settled = true;
+              mqtt = conn;
+              resolve(conn);
+            }
+          } else if (type === 3) {
+            const topicLen = (body[0] << 8) | body[1];
+            let off = 2 + topicLen;
+            const qos = (header >> 1) & 3;
+            if (qos > 0) off += 2;
+            if (conn.onMessage) {
+              try { conn.onMessage(td.decode(body.subarray(off))); } catch (e) {}
+            }
+          }
+        }
+        if (pos > 0) buffer = buffer.slice(pos);
+      });
+      ws.addEventListener('error', fail);
+      ws.addEventListener('close', () => {
+        if (!settled) { fail(); return; }
+        if (mqtt === conn) {
+          mqtt = null;
+          handleNetClosed();
+        }
+      });
+    };
+    tryNext();
+  });
+}
+
+async function ensureMqtt() {
+  if (mqtt && mqtt.ws && mqtt.ws.readyState === 1) return mqtt;
+  const conn = await mqttConnect();
+  conn.onMessage = onRoomMessage;
+  return conn;
+}
+
+function randomId(len) {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let out = '';
+  try {
+    const arr = new Uint8Array(len);
+    crypto.getRandomValues(arr);
+    for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+    return out;
+  } catch (e) {}
+  for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+function makeRoomCode() {
+  let code = '';
+  for (let i = 0; i < 6; i++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+  return code;
+}
+
+function seedFromCode(code) {
+  let h = 2166136261 >>> 0;
+  for (const ch of code) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function topicFor(code) { return TOPIC_PREFIX + code; }
+
+function setSelfPresence() {
+  presence.set(myId, {
+    id: myId, character: myCharId, x: player.x, y: player.y, dir: player.dir,
+    moving: false, sprinting: false, inGame: !!gameStarted, lastSeen: Date.now(),
+  });
+}
+
+function presenceList() {
+  const list = [];
+  presence.forEach(p => {
+    if (p.id === myId) {
+      list.push({ id: p.id, character: p.character, x: player.x, y: player.y, dir: player.dir, moving: false, sprinting: false });
+    } else {
+      list.push({ id: p.id, character: p.character, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sprinting: p.sprinting });
+    }
+  });
+  return list;
+}
+
+function publishRoom(force) {
+  if (!joinedRoom) return;
+  const sig = presenceList().map(p => p.id + ':' + p.character).sort().join('|') + '#' + (hostId || '');
+  if (!force && sig === lastRoomSig) return;
+  lastRoomSig = sig;
+  handleServerMessage({ type: 'room', players: presenceList(), hostId });
+}
+
+function presenceMessage(type) {
+  return JSON.stringify({
+    t: type, id: myId, c: myCharId, h: hostId || undefined,
+    x: Math.round(player.x * 10) / 10, y: Math.round(player.y * 10) / 10,
+    d: player.dir, m: player.moving ? 1 : 0, s: player.sprinting ? 1 : 0,
+    ig: gameStarted ? 1 : 0,
+  });
+}
+
+function publishPresence(type) {
+  if (netMode !== 'online' || !mqtt || !roomCode || !myId) return;
+  mqtt.publish(topicFor(roomCode), presenceMessage(type));
+}
+
+function startPresenceTimers() {
+  stopPresenceTimers();
+  presenceTimer = setInterval(() => publishPresence('ping'), 1500);
+  cleanupTimer = setInterval(cleanupPresence, 1000);
+  mqttPingTimer = setInterval(() => { if (mqtt) mqtt.sendRaw(new Uint8Array([0xc0, 0])); }, 25000);
+}
+
+function stopPresenceTimers() {
+  if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+  if (cleanupTimer) { clearInterval(cleanupTimer); cleanupTimer = null; }
+  if (mqttPingTimer) { clearInterval(mqttPingTimer); mqttPingTimer = null; }
+  if (probeMaxTimer) { clearTimeout(probeMaxTimer); probeMaxTimer = null; }
+  if (probeSettleTimer) { clearTimeout(probeSettleTimer); probeSettleTimer = null; }
+}
+
+function cleanupPresence() {
+  if (!joinedRoom) return;
+  const now = Date.now();
+  let changed = false;
+  for (const [id, p] of Array.from(presence.entries())) {
+    if (id === myId) continue;
+    if (now - p.lastSeen > 6500) {
+      presence.delete(id);
+      remotePlayers.delete(id);
+      handleServerMessage({ type: 'left', id });
+      changed = true;
+    }
+  }
+  if (changed) publishRoom();
+}
+
+function onRoomMessage(text) {
+  let msg;
+  try { msg = JSON.parse(text); } catch (e) { return; }
+  if (!msg || typeof msg.id !== 'string' || msg.id === myId) return;
+
+  if (msg.t === 'leave') {
+    if (presence.delete(msg.id)) {
+      remotePlayers.delete(msg.id);
+      if (joinedRoom) {
+        handleServerMessage({ type: 'left', id: msg.id });
+        publishRoom();
+      }
+    }
+    return;
+  }
+  if (msg.t !== 'join' && msg.t !== 'hello' && msg.t !== 'ping' && msg.t !== 'state') return;
+
+  const known = presence.get(msg.id);
+  const character = CHARACTERS[msg.c] ? msg.c : 'campio';
+  const p = known || { id: msg.id, character, x: player.x, y: player.y, dir: 0, moving: false, sprinting: false, inGame: false, lastSeen: 0 };
+  p.character = character;
+  p.lastSeen = Date.now();
+  if (msg.h && !hostId) hostId = String(msg.h).slice(0, 16);
+  if (typeof msg.x === 'number' && Number.isFinite(msg.x)) p.x = msg.x;
+  if (typeof msg.y === 'number' && Number.isFinite(msg.y)) p.y = msg.y;
+  if ([0, 1, 2, 3].includes(msg.d)) p.dir = msg.d;
+  p.moving = !!msg.m;
+  p.sprinting = !!msg.s;
+  if (msg.t === 'state' || msg.ig === 1) p.inGame = true;
+  else if (msg.ig === 0) p.inGame = false;
+  presence.set(msg.id, p);
+
+  // Durante la prova del codice: appena qualcuno risponde, aspetta un attimo
+  // per raccogliere le risposte di tutti e controllare i personaggi occupati.
+  if (!joinedRoom && probeResolve && !probeSettleTimer) {
+    probeSettleTimer = setTimeout(() => {
+      probeSettleTimer = null;
+      if (probeMaxTimer) { clearTimeout(probeMaxTimer); probeMaxTimer = null; }
+      if (probeResolve) { const r = probeResolve; probeResolve = null; r(); }
+    }, 500);
+  }
+
+  if (!joinedRoom || netMode !== 'online') return;
+
+  if (msg.t === 'join' || msg.t === 'hello') publishPresence('ping');
+  if (p.inGame) {
+    handleServerMessage({
+      type: 'update',
+      player: { id: p.id, character: p.character, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sprinting: p.sprinting },
+    });
+  } else if (remotePlayers.has(p.id)) {
+    remotePlayers.delete(p.id);
+  }
+  publishRoom();
+}
+
+function handleNetClosed() {
+  if (leaving || netMode !== 'online') return;
+  stopPresenceTimers();
+  if (connecting || !joinedRoom) {
+    if (probeResolve) { const r = probeResolve; probeResolve = null; r(); }
+    return;
+  }
+  joinedRoom = false;
+  netMode = 'offline';
+  connecting = false;
+  setBusy(false);
+  handleConnectionLost();
+}
+
+function handleConnectionLost() {
+  joinedRoom = false;
+  netMode = 'offline';
+  setBusy(false);
+  document.getElementById('disconnect-screen').style.display = 'flex';
+}
+
+async function createWorld() {
+  if (connecting || joinedRoom) return;
+  setError('');
+  setBusy(true);
+  connecting = true;
+  const code = makeRoomCode();
+  myId = randomId(10);
+  myCharId = selectedChar;
+  roomCode = code;
+  hostId = myId;
+  netMode = 'online';
+  presence.clear();
+  remotePlayers.clear();
+  lastRoomSig = '';
+  lastStateKey = '';
+  try {
+    const conn = await ensureMqtt();
+    conn.subscribe(topicFor(code));
+    setSelfPresence();
+    startPresenceTimers();
+    publishPresence('join');
+    connecting = false;
+    setBusy(false);
+    handleServerMessage({ type: 'joined', code, id: myId, character: myCharId, seed: seedFromCode(code), hostId, players: presenceList() });
+    publishRoom(true);
+  } catch (err) {
+    connecting = false;
+    netMode = 'offline';
+    joinedRoom = false;
+    mqtt = null;
+    setBusy(false);
+    setError('Impossibile collegarsi al multiplayer (serve internet). Controlla la connessione e riprova, oppure premi "Gioca in solitaria".');
+  }
+}
+
+async function joinWorld(code) {
+  if (connecting || joinedRoom) return;
+  setError('');
+  setBusy(true);
+  connecting = true;
+  myId = randomId(10);
+  myCharId = selectedChar;
+  roomCode = code;
+  hostId = null;
+  netMode = 'online';
+  presence.clear();
+  remotePlayers.clear();
+  lastRoomSig = '';
+  lastStateKey = '';
+  let conn = null;
+  try {
+    conn = await ensureMqtt();
+    conn.subscribe(topicFor(code));
+    setSelfPresence();
+    publishPresence('hello');
+    await new Promise(resolve => {
+      probeResolve = resolve;
+      probeMaxTimer = setTimeout(() => {
+        probeMaxTimer = null;
+        if (probeSettleTimer) { clearTimeout(probeSettleTimer); probeSettleTimer = null; }
+        if (probeResolve) { const r = probeResolve; probeResolve = null; r(); }
+      }, 2000);
+    });
+    const others = presenceList().filter(p => p.id !== myId);
+    const quitProbe = () => {
+      try { conn.publish(topicFor(code), JSON.stringify({ t: 'leave', id: myId })); } catch (e) {}
+      try { conn.close(); } catch (e) {}
+      stopPresenceTimers();
+      mqtt = null;
+      netMode = 'offline';
+      connecting = false;
+      setBusy(false);
+    };
+    if (others.length === 0) {
+      quitProbe();
+      setError('Nessun mondo trovato con questo codice. Controlla il codice e chiedi a chi ha creato il mondo di restare online.');
+      return;
+    }
+    if (others.some(p => p.character === myCharId)) {
+      quitProbe();
+      setError('Questo personaggio è già occupato in questo mondo. Scegline un altro.');
+      return;
+    }
+    connecting = false;
+    setBusy(false);
+    handleServerMessage({ type: 'joined', code, id: myId, character: myCharId, seed: seedFromCode(code), hostId, players: presenceList() });
+    startPresenceTimers();
+    publishPresence('join');
+    // Chi è già nel mondo compare subito.
+    presence.forEach(p => {
+      if (p.id !== myId && p.inGame) {
+        handleServerMessage({
+          type: 'update',
+          player: { id: p.id, character: p.character, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sprinting: p.sprinting },
+        });
+      }
+    });
+    publishRoom(true);
+  } catch (err) {
+    stopPresenceTimers();
+    try { if (conn) conn.close(); } catch (e) {}
+    mqtt = null;
+    netMode = 'offline';
+    joinedRoom = false;
+    connecting = false;
+    setBusy(false);
+    setError('Impossibile collegarsi al multiplayer (serve internet). Controlla la connessione e riprova.');
+  }
+}
+
+function startSolo() {
+  if (connecting || joinedRoom) return;
+  setError('');
+  netMode = 'offline';
+  myId = randomId(10);
+  myCharId = selectedChar;
+  roomCode = makeRoomCode();
+  hostId = myId;
+  presence.clear();
+  remotePlayers.clear();
+  lastRoomSig = '';
+  lastStateKey = '';
+  setSelfPresence();
+  handleServerMessage({ type: 'joined', code: roomCode, id: myId, character: myCharId, seed: seedFromCode(roomCode), hostId, players: presenceList() });
+  startGame();
+}
+
+function sendPosition() {
+  if (netMode !== 'online' || !mqtt || !roomCode || !myId) return;
+  const key = Math.round(player.x) + ',' + Math.round(player.y) + ',' + player.dir + ',' + (player.moving ? 1 : 0) + ',' + (player.sprinting ? 1 : 0);
+  if (key === lastStateKey) return;
+  lastStateKey = key;
+  mqtt.publish(topicFor(roomCode), JSON.stringify({
+    t: 'state', id: myId, c: myCharId, h: hostId || myId,
+    x: Math.round(player.x * 10) / 10, y: Math.round(player.y * 10) / 10,
+    d: player.dir, m: player.moving ? 1 : 0, s: player.sprinting ? 1 : 0, ig: 1,
+  }));
+}
+
+function leaveWorld() {
+  leaving = true;
+  stopPresenceTimers();
+  if (netMode === 'online' && mqtt && roomCode && myId) {
+    try { mqtt.publish(topicFor(roomCode), JSON.stringify({ t: 'leave', id: myId })); } catch (e) {}
+    setTimeout(() => {
+      try { mqtt.close(); } catch (e) {}
+      location.reload();
+    }, 120);
+  } else {
+    location.reload();
+  }
+}
+
+window.addEventListener('pagehide', () => {
+  if (netMode === 'online' && mqtt && roomCode && myId) {
+    try { mqtt.publish(topicFor(roomCode), JSON.stringify({ t: 'leave', id: myId })); } catch (e) {}
+  }
+});
+
+function handleServerMessage(msg) {
+  if (msg.type === 'error') {
+    setBusy(false);
+    setError(msg.message || 'Errore di connessione.');
+    return;
+  }
+
+  if (msg.type === 'joined') {
+    joinedRoom = true;
+    setBusy(false);
+    setError('');
+    myId = msg.id;
+    myCharId = msg.character;
+    roomCode = msg.code;
+    roomPlayers = msg.players;
+
+    // Stesso codice = stesso mondo: la mappa nasce dal seme della stanza.
+    rng = mulberry32(msg.seed);
+    gameMap = generateMap();
+    mapChunks.clear();
+    minimapBase = null;
+    remotePlayers.clear();
+
+    const spawn = spawnFor(myCharId);
+    player.x = spawn.x;
+    player.y = spawn.y;
+    player.dir = 0;
+    player.stamina = 100;
+    camera.x = Math.max(0, Math.min(MAP_COLS * TILE - canvas.width, player.x - canvas.width / 2));
+    camera.y = Math.max(0, Math.min(MAP_ROWS * TILE - canvas.height, player.y - canvas.height / 2));
+
+    takenChars.clear();
+    msg.players.forEach(p => takenChars.add(p.character));
+    selectedChar = myCharId;
+    roomCodeEl.textContent = msg.code;
+    renderLobby(msg.players, msg.hostId);
+    renderCards();
+    titleScreen.style.display = 'none';
+    lobbyScreen.style.display = 'flex';
+    document.body.classList.add('in-lobby');
+    updateBadge(msg.players);
+    try {
+      history.replaceState(null, '', '?code=' + msg.code);
+    } catch (e) {}
+    return;
+  }
+
+  if (msg.type === 'room') {
+    roomPlayers = msg.players;
+    takenChars.clear();
+    msg.players.forEach(p => takenChars.add(p.character));
+    const ids = new Set(msg.players.map(p => p.id));
+    for (const id of Array.from(remotePlayers.keys())) {
+      if (!ids.has(id)) remotePlayers.delete(id);
+    }
+    if (joinedRoom) {
+      renderLobby(msg.players, msg.hostId);
+      updateBadge(msg.players);
+    } else {
+      renderCards();
+    }
+    return;
+  }
+
+  if (msg.type === 'update') {
+    const p = msg.player;
+    if (!p || p.id === myId) return;
+    let rp = remotePlayers.get(p.id);
+    if (!rp) {
+      rp = {
+        id: p.id, character: p.character, x: p.x, y: p.y,
+        targetX: p.x, targetY: p.y, dir: p.dir, targetDir: p.dir,
+        moving: false, targetMoving: false, sprinting: false, targetSprinting: false,
+      };
+      remotePlayers.set(p.id, rp);
+    }
+    rp.character = p.character;
+    rp.targetX = p.x;
+    rp.targetY = p.y;
+    rp.targetDir = p.dir;
+    rp.targetMoving = p.moving;
+    rp.targetSprinting = p.sprinting;
+    return;
+  }
+
+  if (msg.type === 'left') {
+    remotePlayers.delete(msg.id);
+    return;
+  }
+}
+
+createBtn.addEventListener('click', () => {
+  if (takenChars.has(selectedChar)) {
+    setError('Scegli un personaggio libero.');
+    return;
+  }
+  createWorld();
+});
+
+joinBtn.addEventListener('click', () => {
+  const code = codeInput.value.trim().toUpperCase();
+  if (code.length !== 6) {
+    setError('Inserisci un codice di 6 caratteri.');
+    codeInput.focus();
+    return;
+  }
+  if (takenChars.has(selectedChar)) {
+    setError('Scegli un personaggio libero.');
+    return;
+  }
+  joinWorld(code);
+});
+
+document.getElementById('solo-btn').addEventListener('click', startSolo);
+
+codeInput.addEventListener('input', () => {
+  codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+});
+
+codeInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    joinBtn.click();
+  }
+});
+
+document.getElementById('enter-btn').addEventListener('click', startGame);
+
+async function copyRoomCode(btn, idleLabel) {
+  try {
+    await navigator.clipboard.writeText(roomCode || '');
+    btn.textContent = 'Codice copiato!';
+  } catch (e) {
+    btn.textContent = 'Copia manuale: ' + (roomCode || '');
+  }
+  setTimeout(() => { btn.textContent = idleLabel; }, 1800);
+}
+
+document.getElementById('copy-btn').addEventListener('click', () => {
+  copyRoomCode(document.getElementById('copy-btn'), 'Copia codice');
+});
+
+// Pausa, menu e schermo intero
+document.getElementById('menu-btn').addEventListener('click', togglePause);
+document.getElementById('pause-resume-btn').addEventListener('click', togglePause);
+document.getElementById('pause-exit-btn').addEventListener('click', leaveWorld);
+document.getElementById('pause-fullscreen-btn').addEventListener('click', toggleFullscreen);
+document.getElementById('fullscreen-btn-title').addEventListener('click', toggleFullscreen);
+document.getElementById('pause-copy-btn').addEventListener('click', () => {
+  copyRoomCode(document.getElementById('pause-copy-btn'), 'Copia codice');
+});
+document.getElementById('reload-btn').addEventListener('click', () => location.reload());
+
+// Toccare la finestra del dialogo avanza il testo (utile su mobile).
+document.getElementById('dialogue-box').addEventListener('click', () => handleDialogueAdvance());
+
+// Metti in pausa quando il gioco va in secondo piano e riprendi quando torna visibile.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (gameStarted && !paused) togglePause();
+  } else if (gameStarted && !paused) {
+    startLoop();
+  }
+});
+
+// ---- Controlli touch ----
+const joystick = document.getElementById('joystick');
+const joystickKnob = document.getElementById('joystick-knob');
+const btnInteract = document.getElementById('btn-interact');
+const btnSprint = document.getElementById('btn-sprint');
+const btnMap = document.getElementById('btn-map');
+
+function toggleMinimap() {
+  showMinimap = !showMinimap;
+  minimapCanvas.style.display = showMinimap ? 'block' : 'none';
+}
+
+function resetJoystick() {
+  touchVector.x = 0;
+  touchVector.y = 0;
+  joyPointerId = null;
+  joystickKnob.style.transform = 'translate(0px, 0px)';
+}
+
+function updateJoystickFromEvent(ev) {
+  const rect = joystick.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const maxR = rect.width * 0.36;
+  let vx = ev.clientX - cx;
+  let vy = ev.clientY - cy;
+  const len = Math.hypot(vx, vy);
+  if (len > maxR) { vx = vx / len * maxR; vy = vy / len * maxR; }
+  joystickKnob.style.transform = `translate(${vx}px, ${vy}px)`;
+  touchVector.x = vx / maxR;
+  touchVector.y = vy / maxR;
+}
+
+if (window.PointerEvent) {
+  joystick.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    if (paused) return;
+    joyPointerId = ev.pointerId;
+    try { joystick.setPointerCapture(ev.pointerId); } catch (e) {}
+    updateJoystickFromEvent(ev);
+  });
+  joystick.addEventListener('pointermove', ev => {
+    if (joyPointerId !== ev.pointerId) return;
+    ev.preventDefault();
+    updateJoystickFromEvent(ev);
+  });
+  const endJoystick = ev => {
+    if (joyPointerId !== ev.pointerId) return;
+    resetJoystick();
+  };
+  joystick.addEventListener('pointerup', endJoystick);
+  joystick.addEventListener('pointercancel', endJoystick);
+  joystick.addEventListener('lostpointercapture', () => { if (joyPointerId !== null) resetJoystick(); });
+
+  btnInteract.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    if (paused || !gameStarted) return;
+    handleInteract();
+    handleDialogueAdvance();
+  });
+
+  btnSprint.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    if (paused) return;
+    touchSprint = true;
+    btnSprint.classList.add('active');
+    try { btnSprint.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  const endSprint = ev => {
+    if (ev) ev.preventDefault();
+    touchSprint = false;
+    btnSprint.classList.remove('active');
+  };
+  btnSprint.addEventListener('pointerup', endSprint);
+  btnSprint.addEventListener('pointercancel', endSprint);
+  btnSprint.addEventListener('lostpointercapture', () => endSprint());
+
+  btnMap.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    if (paused || !gameStarted) return;
+    toggleMinimap();
+  });
+} else {
+  // Browser senza PointerEvent: fallback con touch events.
+  const joyStart = ev => {
+    ev.preventDefault();
+    if (paused) return;
+    joyPointerId = ev.changedTouches[0].identifier;
+    updateJoystickFromEvent(ev.changedTouches[0]);
+  };
+  const joyMove = ev => {
+    for (const t of ev.changedTouches) {
+      if (t.identifier === joyPointerId) { ev.preventDefault(); updateJoystickFromEvent(t); }
+    }
+  };
+  const joyEnd = ev => {
+    for (const t of ev.changedTouches) {
+      if (t.identifier === joyPointerId) resetJoystick();
+    }
+  };
+  joystick.addEventListener('touchstart', joyStart, { passive: false });
+  joystick.addEventListener('touchmove', joyMove, { passive: false });
+  joystick.addEventListener('touchend', joyEnd);
+  joystick.addEventListener('touchcancel', joyEnd);
+
+  btnInteract.addEventListener('touchstart', ev => {
+    ev.preventDefault();
+    if (paused || !gameStarted) return;
+    handleInteract();
+    handleDialogueAdvance();
+  }, { passive: false });
+
+  btnSprint.addEventListener('touchstart', ev => {
+    ev.preventDefault();
+    if (paused) return;
+    touchSprint = true;
+    btnSprint.classList.add('active');
+  }, { passive: false });
+  const endSprintTouch = ev => {
+    if (ev) ev.preventDefault();
+    touchSprint = false;
+    btnSprint.classList.remove('active');
+  };
+  btnSprint.addEventListener('touchend', endSprintTouch);
+  btnSprint.addEventListener('touchcancel', endSprintTouch);
+
+  btnMap.addEventListener('touchstart', ev => {
+    ev.preventDefault();
+    if (paused || !gameStarted) return;
+    toggleMinimap();
+  }, { passive: false });
+}
+
+// Sui dispositivi touch mostra i controlli e adatta i suggerimenti.
+if (IS_TOUCH) {
+  document.body.classList.add('touch');
+  const hint = document.querySelector('#dialogue-box .dialogue-hint');
+  if (hint) hint.textContent = 'Tocca qui per continuare';
+}
+
+// Codice nell'URL (?code=XXXXXX): utile per condividere il link del mondo.
+const urlCode = new URLSearchParams(location.search).get('code');
+if (urlCode) codeInput.value = urlCode.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+
+renderCards();
+
+// ---- Game Loop ----
+// Il gioco gira solo mentre si gioca davvero: niente calcoli dietro al menu
+// o in pausa. Gli aggiornamenti vanno a passo fisso (60 al secondo), così la
+// velocità è uguale su schermi a 60 Hz e a 120 Hz.
+const STEP_MS = 1000 / 60;
+let loopRunning = false;
+let lastFrameTs = 0;
+let accumulator = 0;
+
+function gameLoop(ts) {
+  if (!gameStarted || paused || document.hidden) {
+    loopRunning = false;
+    return;
+  }
+  if (!lastFrameTs) lastFrameTs = ts;
+  let delta = ts - lastFrameTs;
+  lastFrameTs = ts;
+  if (delta > 200) delta = STEP_MS;
+  accumulator += delta;
+  let steps = 0;
+  while (accumulator >= STEP_MS && steps < 3) {
+    update();
+    accumulator -= STEP_MS;
+    steps++;
+  }
+  if (steps >= 3) accumulator = 0;
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+function startLoop() {
+  if (loopRunning) return;
+  if (!gameStarted || paused || document.hidden) return;
+  loopRunning = true;
+  lastFrameTs = 0;
+  accumulator = 0;
+  requestAnimationFrame(gameLoop);
+}
+</script>
+</body>
+</html>
