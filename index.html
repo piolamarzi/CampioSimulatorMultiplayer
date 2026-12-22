@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4fc3f7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Campio simulator</title>
+<title>Puianello Simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%234caf50'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23fff59d'/%3E%3C/svg%3E">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -157,7 +157,7 @@
   /* ---- Multiplayer UI ---- */
   #title-screen h1 { font-size: clamp(34px, 7vw, 60px); letter-spacing: 6px; text-align: center; }
   #title-screen h2 { margin-bottom: 30px; text-align: center; font-size: 18px; }
-  #setup { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(580px, 94vw); }
+  #setup { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(680px, 94vw); }
   .section-title { color: #fff; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; text-shadow: 1px 1px 3px rgba(0,0,0,0.25); }
   #character-cards { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .char-card { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 120px; padding: 10px 8px 8px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.18); color: #fff; font-family: inherit; cursor: pointer; transition: transform 0.12s, background 0.12s, border-color 0.12s; }
@@ -287,7 +287,7 @@
 </div>
 
 <div id="title-screen">
-  <h1>CAMPio simulator</h1>
+  <h1>Puianello Simulator</h1>
   <h2>Multiplayer — Esplora Puianello</h2>
   <div id="setup">
     <div class="section-title">Scegli il tuo personaggio</div>
@@ -341,7 +341,7 @@
 
 <script>
 // ============================================================
-//  CAMPio simulator — Esplora Puianello
+//  Puianello Simulator — Esplora Puianello
 //  A joyful 2D Exploration Game
 // ============================================================
 
@@ -412,6 +412,15 @@ const CHARACTERS = {
       { speaker: '', text: 'Muoviti con il joystick o WASD. Tieni premuto CORRI per correre. Tocca E per interagire.' },
     ],
   },
+  andrea: {
+    id: 'andrea', name: 'Andrea', shirt: '#43a047', hair: '#3e2723',
+    pants: '#37474f', skin: '#ffcc80', shoes: '#ffffff', gender: 'male', chubby: true,
+    intro: [
+      { speaker: 'Andrea', text: 'Ciao ragazzi! Sono Andrea e sono appena arrivato a Puianello.' },
+      { speaker: 'Andrea', text: 'Ho tanta fame di avventure... e anche di qualche spuntino! Dove si mangia bene da queste parti?' },
+      { speaker: '', text: 'Muoviti con WASD o il joystick. SHIFT o CORRI per correre. E per interagire.' },
+    ],
+  },
 };
 const CHARACTER_LIST = Object.values(CHARACTERS);
 
@@ -432,156 +441,234 @@ const T = {
   DEBRIS: 13, SIGN: 14, WELL: 15, FLOWER: 16, STATUE: 17, BENCH: 18,
   CRATE: 19, CHURCH_DOOR: 20, ARCH: 21, RUBBLE_PILE: 22, BROKEN_WALL: 23,
   FLOWER_RED: 24, FLOWER_YELLOW: 25, BUSH: 26,
+  CENTER_WALL: 27, CENTER_FLOOR: 28, CENTER_DOOR: 29, PATH: 30,
 };
 
 // ---- Map Generation ----
+// Mappa della cittadina: fiume a ovest, centro storico attorno alla piazza,
+// chiesa, giardini, parchi e quartieri residenziali con strade ordinate.
 function generateMap() {
   const map = [];
   for (let r = 0; r < MAP_ROWS; r++) {
     map[r] = [];
-    for (let c = 0; c < MAP_COLS; c++) {
-      map[r][c] = T.GRASS;
+    for (let c = 0; c < MAP_COLS; c++) map[r][c] = T.GRASS;
+  }
+  const inMap = (r, c) => r > 0 && r < MAP_ROWS - 1 && c > 0 && c < MAP_COLS - 1;
+  const set = (r, c, t) => { if (inMap(r, c)) map[r][c] = t; };
+  const roadRect = (r0, c0, r1, c1) => {
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) set(r, c, T.ROAD);
+  };
+  const pathRect = (r0, c0, r1, c1) => {
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      if (inMap(r, c) && (map[r][c] === T.GRASS || map[r][c] === T.PATH)) map[r][c] = T.PATH;
     }
-  }
+  };
+  // Punti importanti: niente decorazioni vicino a porte, personaggi e punti interattivi.
+  const reserved = [
+    [6, 6, 1], [42, 38, 1], [92, 104, 2],
+    [25, 30, 1], [28, 28, 1], [22, 26, 1], [20, 30, 1], [18, 42, 1],
+    [39, 48, 1], [39, 75, 1], [54, 6, 1], [1, 1, 1],
+  ];
+  const nearReserved = (r, c) => reserved.some(([rr, cc, rad]) => Math.abs(r - rr) <= rad && Math.abs(c - cc) <= rad);
+  const nearDoor = (r, c) => {
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const t = map[r + dr] && map[r + dr][c + dc];
+      if (t === T.DOOR || t === T.CHURCH_DOOR || t === T.CENTER_DOOR) return true;
+    }
+    return false;
+  };
+  // Mette una decorazione solo sull'erba libera, senza bloccare porte o punti utili.
+  const deco = (r, c, t) => {
+    if (!inMap(r, c) || map[r][c] !== T.GRASS) return;
+    if (nearDoor(r, c) || nearReserved(r, c)) return;
+    map[r][c] = t;
+  };
 
-  // Main roads
-  for (let c = 0; c < MAP_COLS; c++) {
-    map[24][c] = T.ROAD; map[25][c] = T.ROAD;
+  // -- Strade --
+  roadRect(24, 1, 25, 118);      // Corso principale (est-ovest)
+  roadRect(1, 29, 98, 30);       // Via maestra (nord-sud)
+  roadRect(14, 7, 15, 112);      // Via del Sole (nord)
+  roadRect(2, 15, 96, 16);       // Via laterale ovest
+  roadRect(64, 1, 65, 112);      // Viale sud
+  roadRect(2, 63, 98, 64);       // Viale est
+  roadRect(78, 7, 79, 106);      // Via del Centro (davanti al Centro Circoncisione)
+  roadRect(66, 44, 96, 45);      // Via laterale sud
+  roadRect(2, 84, 96, 85);       // Via laterale est
+  roadRect(45, 67, 46, 112);     // Via del Parco (est)
+
+  // -- Fiume lungo il lato ovest e ponti --
+  for (let r = 2; r <= 97; r++) {
+    map[r][3] = T.WATER; map[r][4] = T.WATER; map[r][5] = T.WATER;
   }
-  for (let r = 0; r < MAP_ROWS; r++) {
-    map[r][29] = T.ROAD; map[r][30] = T.ROAD;
-  }
-  // Cross roads
-  for (let c = 10; c < 50; c++) {
-    map[14][c] = T.ROAD; map[15][c] = T.ROAD;
-  }
-  for (let r = 10; r < 40; r++) {
-    map[r][15] = T.ROAD; map[r][16] = T.ROAD;
+  for (let c = 3; c <= 5; c++) {
+    map[24][c] = T.BRIDGE; map[25][c] = T.BRIDGE;
+    map[64][c] = T.BRIDGE; map[65][c] = T.BRIDGE;
   }
 
   // -- Piazza Centrale --
-  for (let r = 20; r < 30; r++) {
-    for (let c = 26; c < 34; c++) {
-      map[r][c] = T.FLOOR;
-    }
-  }
+  for (let r = 20; r < 30; r++) for (let c = 26; c < 34; c++) map[r][c] = T.FLOOR;
   map[25][30] = T.STATUE;
   map[22][28] = T.BENCH; map[22][32] = T.BENCH;
   map[28][28] = T.WELL;
   map[24][27] = T.LAMP; map[24][33] = T.LAMP;
   map[26][27] = T.LAMP; map[26][33] = T.LAMP;
+  map[22][26] = T.SIGN; map[20][30] = T.SIGN;
+  map[20][27] = T.FLOWER_RED; map[20][32] = T.FLOWER_YELLOW;
 
-  // -- Quartiere Nord-Ovest --
-  buildHouse(map, 3, 3, 8, 7);
-  buildHouse(map, 3, 11, 7, 5);
-  buildHouse(map, 12, 3, 5, 6);
-  buildHouse(map, 18, 3, 6, 6);
-  // -- Quartiere Nord-Est --
-  buildHouse(map, 35, 3, 8, 7);
-  buildHouse(map, 44, 3, 7, 6);
-  buildHouse(map, 35, 11, 6, 5);
-  buildHouse(map, 48, 11, 7, 5);
-  // -- Quartiere Sud-Ovest --
-  buildHouse(map, 3, 30, 8, 7);
-  buildHouse(map, 3, 39, 7, 6);
-  buildHouse(map, 12, 35, 6, 6);
-  buildHouse(map, 18, 40, 5, 5);
-  // -- Quartiere Sud-Est --
-  buildHouse(map, 35, 30, 8, 7);
-  buildHouse(map, 44, 30, 7, 6);
-  buildHouse(map, 35, 39, 6, 6);
-  buildHouse(map, 48, 39, 7, 5);
-
-  // -- Chiesa --
-  buildChurch(map, 38, 18, 10, 8);
-
-  // -- Casa isolata di Grinch --
-  // La casa è volutamente separata dal centro abitato, vicino al suo personaggio.
+  // -- Edifici principali --
+  buildChurch(map, 16, 38, 8, 10);
+  buildCenter(map, CENTER_BLD.r, CENTER_BLD.c, CENTER_BLD.h, CENTER_BLD.w);
+  // Casa isolata di Grinch, lontana dal centro abitato.
   buildHouse(map, 88, 101, 8, 8);
 
-  // -- Nuovi quartieri periferici --
-  const extraHouses = [
-    [65, 4, 8, 7], [76, 4, 7, 6], [88, 4, 8, 7],
-    [65, 14, 6, 6], [76, 14, 8, 5], [88, 14, 6, 7],
-    [65, 32, 8, 7], [76, 32, 7, 6], [88, 32, 8, 7],
-    [65, 42, 6, 6], [76, 42, 8, 5], [88, 42, 7, 6],
-    [4, 65, 8, 7], [15, 65, 7, 6], [27, 65, 8, 7],
-    [4, 76, 6, 6], [15, 76, 8, 5], [27, 76, 7, 6],
-    [4, 88, 8, 7], [15, 88, 7, 6], [27, 88, 8, 7],
-    [42, 65, 7, 6], [53, 65, 8, 7], [42, 76, 6, 6],
-    [53, 76, 7, 5], [42, 88, 8, 6], [53, 88, 6, 7]
+  // -- Abitazioni --
+  const houses = [
+    // Quartiere nord-ovest
+    [3, 9, 7, 5], [3, 18, 7, 5], [3, 24, 7, 5],
+    [17, 10, 5, 5], [17, 18, 5, 6],
+    // Quartiere nord-est
+    [3, 34, 7, 6], [3, 42, 7, 7], [3, 51, 7, 6],
+    [17, 50, 5, 6],
+    // Centro storico, lato ovest
+    [27, 9, 6, 5], [36, 9, 6, 5], [45, 9, 6, 5], [55, 9, 6, 5],
+    [27, 18, 5, 5],
+    [42, 18, 6, 5], [42, 24, 6, 5],
+    [51, 18, 6, 5], [51, 24, 6, 5],
+    [59, 18, 5, 5], [59, 24, 5, 5],
+    // Centro storico, lato est
+    [28, 34, 6, 5], [28, 49, 6, 5], [28, 55, 6, 5],
+    [51, 34, 6, 5], [51, 41, 6, 5], [51, 48, 6, 5], [51, 55, 6, 5],
+    [59, 34, 5, 5], [59, 41, 5, 5], [59, 48, 5, 5], [59, 55, 5, 5],
+    // Periferia sud-ovest, nord del viale
+    [68, 9, 6, 5],
+    [68, 17, 6, 5], [68, 24, 6, 5],
+    [68, 32, 6, 5], [68, 38, 6, 5],
+    [68, 47, 6, 6], [68, 55, 6, 6],
+    // Periferia sud-ovest, sud del viale
+    [82, 17, 6, 5], [82, 24, 6, 5],
+    [82, 32, 6, 5], [82, 38, 6, 5],
+    [82, 47, 6, 6], [82, 55, 6, 6],
+    [90, 9, 5, 5],
+    [90, 17, 5, 5], [90, 24, 5, 5],
+    [90, 32, 5, 5], [90, 38, 5, 5],
+    [90, 47, 5, 6], [90, 55, 5, 6],
+    // Periferia nord-est
+    [3, 69, 7, 6], [3, 77, 7, 6], [3, 89, 7, 6], [3, 98, 7, 6], [3, 107, 7, 6],
+    [17, 69, 5, 6], [17, 77, 5, 6], [17, 89, 5, 6], [17, 98, 5, 6], [17, 107, 5, 6],
+    // Periferia est, tra via maestra e via del parco
+    [28, 68, 6, 5], [28, 75, 6, 5],
+    [28, 88, 6, 6], [28, 97, 6, 6], [28, 106, 6, 6],
+    [36, 88, 5, 6], [36, 97, 5, 6], [36, 106, 5, 6],
+    // Periferia est, tra via del parco e viale sud
+    [48, 68, 6, 5], [48, 75, 6, 5],
+    [56, 68, 6, 5], [56, 75, 6, 5],
+    [48, 88, 6, 6], [48, 97, 6, 6], [48, 106, 6, 6],
+    [56, 88, 6, 6], [56, 97, 6, 6], [56, 106, 6, 6],
+    // Periferia sud-est (a ovest e a est del Centro)
+    [68, 88, 6, 6], [68, 96, 6, 6], [68, 105, 6, 5],
+    [82, 67, 6, 5], [82, 74, 6, 5], [82, 89, 6, 5],
+    [90, 67, 5, 5], [90, 74, 5, 5], [90, 89, 5, 5],
   ];
-  extraHouses.forEach(([r, c, h, w]) => buildHouse(map, r, c, h, w));
+  houses.forEach(([r, c, h, w]) => buildHouse(map, r, c, h, w));
 
-  // Strade di collegamento verso le nuove periferie.
-  for (let c = 34; c < MAP_COLS - 2; c++) {
-    map[64][c] = T.ROAD; map[65][c] = T.ROAD;
-  }
-  for (let r = 30; r < MAP_ROWS - 2; r++) {
-    map[r][63] = T.ROAD; map[r][64] = T.ROAD;
-  }
-  for (let c = 8; c < MAP_COLS - 8; c++) {
-    if (map[59][c] === T.GRASS) map[59][c] = T.ROAD;
-  }
-  for (let r = 8; r < MAP_ROWS - 8; r++) {
-    if (map[r][59] === T.GRASS) map[r][59] = T.ROAD;
-  }
+  // -- Parchi, giardini e vialetti --
+  // Asse pedonale dalla chiesa al Giardino dei Fiori
+  pathRect(26, 42, 38, 42);
+  // Giardino dei Fiori (centro-est)
+  pathRect(39, 41, 39, 54);
+  pathRect(39, 41, 48, 41);
+  pathRect(44, 42, 44, 54);
+  const gardenColors = [T.FLOWER, T.FLOWER_RED, T.FLOWER_YELLOW];
+  [[41, 43], [41, 45], [41, 47], [41, 49], [41, 51], [41, 53],
+   [42, 43], [42, 45], [42, 47], [42, 49], [42, 51], [42, 53],
+   [46, 43], [46, 45], [46, 47], [46, 49], [46, 51], [46, 53],
+   [47, 43], [47, 45], [47, 47], [47, 49], [47, 51], [47, 53]].forEach(([r, c]) => {
+    if (map[r][c] === T.GRASS) map[r][c] = gardenColors[Math.floor(rng() * 3)];
+  });
+  set(39, 48, T.SIGN); // cartello del giardino
+  // Parco del Sole (est)
+  pathRect(39, 67, 39, 82);
+  pathRect(35, 75, 43, 75);
+  // Parco del centro storico (ovest)
+  pathRect(35, 18, 35, 28);
+  pathRect(32, 23, 39, 23);
+  // Lungofiume
+  pathRect(8, 6, 21, 6);
+  pathRect(28, 6, 61, 6);
+  pathRect(68, 6, 90, 6);
 
-  // -- Giardino (sud-est, al posto del cimitero) --
-  for (let r = 40; r < 48; r++) {
-    for (let c = 40; c < 55; c++) {
-      if (map[r][c] === T.GRASS) map[r][c] = T.GRASS;
-    }
+  // -- Alberi e lampioni lungo le strade --
+  for (let c = 8; c <= 116; c += 6) {
+    deco(22, c, T.TREE); deco(27, c, T.TREE);
+    deco(62, c, T.TREE); deco(67, c, T.TREE);
   }
-  const flowerPositions = [];
-  for (let r = 41; r < 47; r += 2) {
-    for (let c = 41; c < 54; c += 3) {
-      const rnd = rng();
-      if (rnd < 0.33) map[r][c] = T.FLOWER;
-      else if (rnd < 0.66) map[r][c] = T.FLOWER_RED;
-      else map[r][c] = T.FLOWER_YELLOW;
-      flowerPositions.push([r, c]);
-    }
+  for (let r = 4; r <= 96; r += 6) {
+    deco(r, 28, T.TREE); deco(r, 31, T.TREE);
+    deco(r, 62, T.TREE); deco(r, 65, T.TREE);
   }
-
-  // -- Fiume --
-  for (let r = 15; r < 40; r++) {
-    map[r][5] = T.WATER; map[r][6] = T.WATER; map[r][7] = T.WATER;
-  }
-  map[24][6] = T.BRIDGE; map[25][6] = T.BRIDGE;
-  map[24][7] = T.BRIDGE; map[25][7] = T.BRIDGE;
-
-  // -- Parco (centro-sud) --
-  const parkTrees = [[33,21],[34,23],[33,25],[36,22],[35,26],[34,20],[36,24]];
-  parkTrees.forEach(([r,c]) => { if(map[r][c]===T.GRASS) map[r][c] = T.TREE; });
-  // Flowers in park
-  [[33,22],[35,24],[34,25],[36,21]].forEach(([r,c]) => {
-    if (map[r][c]===T.GRASS) map[r][c] = rng() > 0.5 ? T.FLOWER : T.FLOWER_YELLOW;
+  [12, 20, 38, 46, 54, 74, 82, 90, 98, 106, 114].forEach(c => {
+    deco(23, c, T.LAMP); deco(26, c, T.LAMP);
+  });
+  [8, 18, 34, 52, 60, 70, 86, 92].forEach(r => {
+    deco(r, 28, T.LAMP); deco(r, 31, T.LAMP);
   });
 
-  // -- Bushes --
-  [[13,20],[17,25],[32,12],[37,16],[42,10],[8,28],[45,25],
-   [6,56],[12,72],[22,58],[31,76],[38,92],[48,57],[57,70],
-   [68,22],[82,25],[94,18],[72,52],[91,54]].forEach(([r,c]) => {
-    if (r < MAP_ROWS && c < MAP_COLS && map[r][c] === T.GRASS) map[r][c] = T.BUSH;
-  });
+  // -- Parchi: panchine, fiori e alberi --
+  // Parco del centro storico
+  deco(32, 19, T.TREE); deco(32, 27, T.TREE);
+  deco(38, 19, T.TREE); deco(38, 27, T.TREE);
+  deco(34, 20, T.BENCH); deco(36, 26, T.BENCH);
+  [[33, 20], [33, 26], [37, 21], [37, 25], [34, 24], [36, 21]].forEach(([r, c]) =>
+    deco(r, c, rng() > 0.5 ? T.FLOWER : T.FLOWER_RED));
+  // Parco del Sole
+  deco(36, 69, T.TREE); deco(36, 80, T.TREE);
+  deco(42, 69, T.TREE); deco(42, 80, T.TREE);
+  deco(37, 72, T.TREE); deco(41, 78, T.TREE);
+  deco(38, 71, T.BENCH); deco(40, 79, T.BENCH);
+  deco(39, 68, T.LAMP); deco(39, 82, T.LAMP);
+  [[37, 77], [38, 78], [40, 70], [41, 72], [36, 74], [42, 76]].forEach(([r, c]) =>
+    deco(r, c, rng() > 0.5 ? T.FLOWER_YELLOW : T.FLOWER_RED));
+  // Giardino dei Fiori: panchine e lampioni
+  deco(48, 46, T.BENCH); deco(48, 50, T.BENCH);
+  deco(40, 42, T.LAMP); deco(40, 54, T.LAMP);
 
-  // -- Segni / cartelli --
-  map[23][26] = T.SIGN;
-  map[20][30] = T.SIGN;
+  // -- Angoli verdi e fiori sparsi --
+  // Fiori vicino a Fitfede
+  deco(5, 8, T.FLOWER); deco(7, 8, T.FLOWER_RED);
+  deco(5, 7, T.FLOWER_YELLOW); deco(7, 7, T.FLOWER);
+  // Vegetazione lungo il fiume
+  for (let r = 8; r <= 92; r += 7) {
+    deco(r, 7, T.TREE);
+    deco(r + 1, 1, T.TREE);
+    deco(r + 3, 2, T.BUSH);
+  }
+  // Cespugli sparsi
+  [[13, 20], [17, 25], [32, 12], [37, 16], [48, 57], [6, 56], [12, 72],
+   [31, 76], [70, 22], [82, 25], [94, 18], [72, 92], [91, 110], [85, 99],
+   [96, 100]].forEach(([r, c]) => deco(r, c, T.BUSH));
+  // Angolo verde a ovest del Centro Circoncisione
+  [[69, 67], [71, 70], [74, 67]].forEach(([r, c]) => deco(r, c, T.TREE));
+  [[70, 66], [73, 70], [75, 66]].forEach(([r, c]) => deco(r, c, rng() > 0.5 ? T.FLOWER : T.FLOWER_YELLOW));
+  // Boschetto attorno alla casa di Grinch
+  [[86, 98], [84, 104], [87, 111], [97, 102], [97, 108], [93, 111],
+   [80, 102], [74, 104]].forEach(([r, c]) => deco(r, c, T.TREE));
+  [[90, 112], [88, 99], [96, 106]].forEach(([r, c]) =>
+    deco(r, c, rng() > 0.5 ? T.FLOWER : T.FLOWER_YELLOW));
+  // Angolo verde a nord-est
+  for (let r = 4; r <= 20; r += 5) for (let c = 113; c <= 117; c += 2) deco(r, c, T.TREE);
 
-  // -- Borders --
+  // -- Bordi della mappa --
   for (let c = 0; c < MAP_COLS; c++) {
     map[0][c] = T.FENCE;
-    map[MAP_ROWS-1][c] = T.FENCE;
+    map[MAP_ROWS - 1][c] = T.FENCE;
   }
   for (let r = 0; r < MAP_ROWS; r++) {
     map[r][0] = T.FENCE;
-    map[r][MAP_COLS-1] = T.FENCE;
+    map[r][MAP_COLS - 1] = T.FENCE;
   }
   for (let c = 0; c < MAP_COLS; c += 2) {
-    if (map[0][c] !== T.ROAD) map[0][c] = T.TREE;
-    if (map[MAP_ROWS-1][c] !== T.ROAD) map[MAP_ROWS-1][c] = T.TREE;
+    map[0][c] = T.TREE;
+    map[MAP_ROWS - 1][c] = T.TREE;
   }
 
   return map;
@@ -611,10 +698,34 @@ function buildChurch(map, r0, c0, h, w) {
     for (let c = c0 + 1; c < c0 + w - 1 && c < MAP_COLS; c++) map[r][c] = T.FLOOR;
   }
   const doorR = r0 + h - 1;
-  const doorC = c0 + Math.floor(w / 2);
+  const doorC = c0 + Math.floor((w - 1) / 2);
   if (doorR < MAP_ROWS && doorC < MAP_COLS) map[doorR][doorC] = T.CHURCH_DOOR;
-  if (r0 + 2 < MAP_ROWS && c0 + Math.floor(w/2) < MAP_COLS)
-    map[r0 + 2][c0 + Math.floor(w/2)] = T.INTERACT;
+  if (r0 + 2 < MAP_ROWS && doorC < MAP_COLS) map[r0 + 2][doorC] = T.INTERACT;
+}
+
+// -- Centro Circoncisione: edificio speciale con ingresso e insegna --
+const CENTER_BLD = { r: 68, c: 72, h: 8, w: 11, name: 'Centro Circoncisione' };
+const buildingLabels = [
+  { r: CENTER_BLD.r, c: CENTER_BLD.c, w: CENTER_BLD.w, text: CENTER_BLD.name },
+];
+
+function buildCenter(map, r0, c0, h, w) {
+  for (let r = r0; r < r0 + h && r < MAP_ROWS; r++) {
+    for (let c = c0; c < c0 + w && c < MAP_COLS; c++) map[r][c] = T.CENTER_WALL;
+  }
+  for (let r = r0 + 1; r < r0 + h - 1 && r < MAP_ROWS; r++) {
+    for (let c = c0 + 1; c < c0 + w - 1 && c < MAP_COLS; c++) map[r][c] = T.CENTER_FLOOR;
+  }
+  const doorR = r0 + h - 1;
+  const doorC = c0 + Math.floor(w / 2);
+  if (doorR < MAP_ROWS && doorC < MAP_COLS) map[doorR][doorC] = T.CENTER_DOOR;
+  // Piazzale d'ingresso e vialetto verso la strada.
+  for (let r = r0 + h; r <= r0 + h + 1 && r < MAP_ROWS; r++) {
+    for (let c = doorC - 4; c <= doorC + 4; c++) {
+      if (r > 0 && c > 0 && c < MAP_COLS && map[r][c] === T.GRASS) map[r][c] = T.PATH;
+    }
+  }
+  if (r0 + h < MAP_ROWS && doorC - 2 >= 0) map[r0 + h][doorC - 2] = T.SIGN;
 }
 
 let gameMap = null;
@@ -695,11 +806,51 @@ const interactions = [
     ]
   },
   {
-    r: 20, c: 42,
+    r: 18, c: 42,
     name: 'Altare della Chiesa',
     dialogue: [
       { speaker: 'Campio', text: 'La chiesa è bellissima anche vuota. La luce che entra dalle finestre è magica.' },
       { speaker: 'Campio', text: 'Dietro l\'altare c\'è scritto: "Amatevi gli uni gli altri." Che messaggio semplice e potente.' }
+    ]
+  },
+  {
+    r: CENTER_BLD.r + 2, c: CENTER_BLD.c + Math.floor(CENTER_BLD.w / 2),
+    name: 'Centro Circoncisione',
+    dialogue: [
+      { speaker: 'Campio', text: '"Centro Circoncisione"! Ecco l\'edificio di cui parlava tutta Puianello. Pareti bianche, luci azzurre e un ingresso speciale.' },
+      { speaker: 'Campio', text: 'Sul bancone c\'è un cartello: "Prenotare con largo anticipo". Qui le tradizioni del paese si tramandano da generazioni.' }
+    ]
+  },
+  {
+    r: CENTER_BLD.r + CENTER_BLD.h, c: CENTER_BLD.c + Math.floor(CENTER_BLD.w / 2) - 2,
+    name: 'Insegna del Centro Circoncisione',
+    dialogue: [
+      { speaker: 'Campio', text: 'Sull\'insegna c\'è scritto "Centro Circoncisione", con una croce azzurra. È il ritrovo più famoso del quartiere sud-est.' },
+      { speaker: 'Campio', text: 'La porta è aperta: posso entrare e dare un\'occhiata.' }
+    ]
+  },
+  {
+    r: 39, c: 48,
+    name: 'Giardino dei Fiori',
+    dialogue: [
+      { speaker: 'Campio', text: 'Il Giardino dei Fiori di Puianello! Ogni aiuola ha un colore diverso: rosa, rosso e giallo.' },
+      { speaker: 'Campio', text: 'Chi se ne prende cura ha davvero il pollice verde. Che profumo meraviglioso!' }
+    ]
+  },
+  {
+    r: 39, c: 75,
+    name: 'Parco del Sole',
+    dialogue: [
+      { speaker: 'Campio', text: 'Il Parco del Sole! Un viale di ghiaia, panchine e tanti alberi per riposare all\'ombra.' },
+      { speaker: 'Campio', text: 'Da qui si vede tutto il quartiere est di Puianello. Che posto tranquillo!' }
+    ]
+  },
+  {
+    r: 54, c: 6,
+    name: 'Lungofiume',
+    dialogue: [
+      { speaker: 'Campio', text: 'Il fiume scorre lungo tutto il paese. L\'acqua è limpida e il sentiero corre proprio sulla riva.' },
+      { speaker: 'Campio', text: 'Due ponti lo attraversano: uno in centro e uno vicino al viale sud.' }
     ]
   },
   {
@@ -733,12 +884,15 @@ const COLORS = {
   [T.CHURCH_DOOR]: '#6d4c2a', [T.ARCH]: '#c4956a',
   [T.RUBBLE_PILE]: '#a09080', [T.BROKEN_WALL]: '#c4956a',
   [T.FLOWER_RED]: '#f44336', [T.FLOWER_YELLOW]: '#ffeb3b', [T.BUSH]: '#388e3c',
+  [T.CENTER_WALL]: '#eceff1', [T.CENTER_FLOOR]: '#e0f7fa', [T.CENTER_DOOR]: '#1e88e5',
+  [T.PATH]: '#e6dcc9',
 };
 
 function isWalkable(t) {
   return t === T.FLOOR || t === T.ROAD || t === T.RUBBLE || t === T.DOOR ||
          t === T.INTERACT || t === T.BRIDGE || t === T.DEBRIS || t === T.SIGN ||
-         t === T.CHURCH_DOOR || t === T.GRASS;
+         t === T.CHURCH_DOOR || t === T.GRASS || t === T.CENTER_FLOOR || t === T.CENTER_DOOR ||
+         t === T.PATH;
 }
 
 // ---- Player (tall and slim) ----
@@ -1167,6 +1321,27 @@ function render() {
     }
   }
 
+  // Insegne dei edifici speciali (es. Centro Circoncisione).
+  buildingLabels.forEach(lb => {
+    const lx = (lb.c + lb.w / 2) * TILE - camX;
+    const ly = lb.r * TILE - camY - 14;
+    if (lx < -220 || lx > canvas.width + 220 || ly < -40 || ly > canvas.height + 40) return;
+    ctx.save();
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(lb.text).width;
+    const bw = tw + 30, bh = 24;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+    ctx.fillRect(lx - bw / 2, ly - bh / 2, bw, bh);
+    ctx.fillStyle = '#42a5f5';
+    ctx.fillRect(lx - bw / 2 + 8, ly - 6, 3, 12);
+    ctx.fillRect(lx - bw / 2 + 4.5, ly - 2, 10, 3);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(lb.text, lx + 8, ly + 1);
+    ctx.restore();
+  });
+
   // Tile animati (acqua, lampioni, altare) e scintilla del pozzo.
   const vStartCol = Math.max(0, Math.floor(camX / TILE));
   const vEndCol = Math.min(MAP_COLS - 1, Math.floor((camX + canvas.width - 1) / TILE));
@@ -1584,6 +1759,55 @@ function drawTile(sx, sy, tile, r, c) {
       ctx.fillRect(sx + 31, sy + 26, 3, 10);
       break;
 
+    case T.CENTER_WALL:
+      ctx.fillStyle = '#eceff1';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#cfd8dc';
+      ctx.fillRect(sx, sy, s, 1);
+      ctx.fillRect(sx, sy + s/2, s, 1);
+      ctx.fillRect(sx + s/2, sy, 1, s/2);
+      ctx.fillRect(sx + s/4, sy + s/2, 1, s/2);
+      ctx.fillStyle = '#81d4fa';
+      ctx.fillRect(sx, sy + 16, s, 8);
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.fillRect(sx, sy + s - 2, s, 2);
+      break;
+
+    case T.CENTER_FLOOR:
+      ctx.fillStyle = '#e0f7fa';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#b2ebf2';
+      ctx.fillRect(sx + 1, sy + 1, s/2 - 1, s/2 - 1);
+      ctx.fillRect(sx + s/2 + 1, sy + s/2 + 1, s/2 - 2, s/2 - 2);
+      break;
+
+    case T.CENTER_DOOR:
+      ctx.fillStyle = '#eceff1';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#cfd8dc';
+      ctx.fillRect(sx + 6, sy + 2, 28, 38);
+      ctx.fillStyle = '#fafafa';
+      ctx.fillRect(sx + 8, sy + 4, 24, 36);
+      ctx.fillStyle = '#1e88e5';
+      ctx.fillRect(sx + 18, sy + 8, 4, 16);
+      ctx.fillRect(sx + 12, sy + 14, 16, 4);
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(sx + 28, sy + 28, 3, 3);
+      break;
+
+    case T.PATH: {
+      ctx.fillStyle = '#d7cdb6';
+      ctx.fillRect(sx, sy, s, s);
+      const alt = (r + c) % 2;
+      ctx.fillStyle = '#c9bda2';
+      ctx.fillRect(sx + 3, sy + 4 + alt * 8, 12, 7);
+      ctx.fillRect(sx + 20, sy + 22 - alt * 6, 14, 8);
+      ctx.fillStyle = '#e6dcc9';
+      ctx.fillRect(sx + 21, sy + 8, 10, 6);
+      ctx.fillRect(sx + 6, sy + 24, 9, 5);
+      break;
+    }
+
     case T.BROKEN_WALL:
       ctx.fillStyle = '#4caf50';
       ctx.fillRect(sx, sy, s, s);
@@ -1654,9 +1878,12 @@ function drawResidents() {
   });
 }
 
-// Disegna un personaggio (Campio, Nizzo, Fitfede) sul contesto indicato.
+// Disegna un personaggio (Campio, Nizzo, Fitfede, AllePalle, Andrea) sul contesto indicato.
 function drawCharacter(c, sx, sy, ch, dir, moving, t, showName, sprinting) {
   const isFemale = ch.gender === 'female';
+  const chubby = !!ch.chubby;
+  const bodyW = chubby ? 14 : 10;
+  const legW = chubby ? 5 : 4;
   const bob = moving ? Math.sin(t * 0.15) * 1.5 : 0;
   const legSpread = moving ? Math.sin(t * 0.15) * 3 : 0;
   const armSwing = moving ? Math.sin(t * 0.15) * 4 : 0;
@@ -1664,31 +1891,38 @@ function drawCharacter(c, sx, sy, ch, dir, moving, t, showName, sprinting) {
   // Ombra
   c.fillStyle = 'rgba(0,0,0,0.2)';
   c.beginPath();
-  c.ellipse(sx, sy + 21, 8, 3, 0, 0, Math.PI * 2);
+  c.ellipse(sx, sy + 21, chubby ? 11 : 8, 3, 0, 0, Math.PI * 2);
   c.fill();
 
   // Gambe
   c.fillStyle = ch.pants;
-  c.fillRect(sx - 4 - legSpread, sy + 9 + bob, 4, 12);
-  c.fillRect(sx + legSpread, sy + 9 + bob, 4, 12);
+  c.fillRect(sx - legW - legSpread, sy + 9 + bob, legW, 12);
+  c.fillRect(sx + legSpread, sy + 9 + bob, legW, 12);
 
   // Scarpe
   c.fillStyle = ch.shoes;
-  c.fillRect(sx - 5 - legSpread, sy + 21 + bob, 5, 3);
-  c.fillRect(sx + legSpread, sy + 21 + bob, 5, 3);
+  c.fillRect(sx - legW - 1 - legSpread, sy + 21 + bob, legW + 1, 3);
+  c.fillRect(sx + legSpread, sy + 21 + bob, legW + 1, 3);
 
   // Busto
   c.fillStyle = ch.shirt;
-  c.fillRect(sx - 5, sy - 6 + bob, 10, 17);
+  c.fillRect(sx - bodyW / 2, sy - 6 + bob, bodyW, 17);
+
+  // Pancia (personaggi più in carne)
+  if (chubby) {
+    c.beginPath();
+    c.ellipse(sx, sy + 4 + bob, bodyW / 2 + 1.5, 7.5, 0, 0, Math.PI * 2);
+    c.fill();
+  }
 
   // Braccia
-  c.fillRect(sx - 8, sy - 3 + bob + armSwing, 3, 12);
-  c.fillRect(sx + 5, sy - 3 + bob - armSwing, 3, 12);
+  c.fillRect(sx - bodyW / 2 - 3, sy - 3 + bob + armSwing, 3, 12);
+  c.fillRect(sx + bodyW / 2, sy - 3 + bob - armSwing, 3, 12);
 
   // Mani
   c.fillStyle = ch.skin;
-  c.fillRect(sx - 8, sy + 8 + bob + armSwing, 3, 3);
-  c.fillRect(sx + 5, sy + 8 + bob - armSwing, 3, 3);
+  c.fillRect(sx - bodyW / 2 - 3, sy + 8 + bob + armSwing, 3, 3);
+  c.fillRect(sx + bodyW / 2, sy + 8 + bob - armSwing, 3, 3);
 
   // Testa
   c.fillRect(sx - 4, sy - 17 + bob, 8, 11);
@@ -1794,6 +2028,8 @@ function buildMinimapBase() {
     [T.FLOOR]: '#deb887', [T.TREE]: '#2e7d32', [T.GRASS]: '#4caf50',
     [T.FLOWER]: '#e91e63', [T.FLOWER_RED]: '#e91e63', [T.FLOWER_YELLOW]: '#e91e63',
     [T.CHURCH_DOOR]: '#ffd54f',
+    [T.CENTER_WALL]: '#eceff1', [T.CENTER_FLOOR]: '#e0f7fa', [T.CENTER_DOOR]: '#1e88e5',
+    [T.PATH]: '#e6dcc9', [T.BRIDGE]: '#a08060', [T.DOOR]: '#8d6e3c', [T.CHURCH_DOOR]: '#ffd54f',
   };
   for (let r = 0; r < MAP_ROWS; r++) {
     for (let c = 0; c < MAP_COLS; c++) {
@@ -1808,6 +2044,12 @@ function buildMinimapBase() {
   interactions.forEach(ip => {
     mctx.fillRect(ip.c * scale - 1, ip.r * scale - 1, 3, 3);
   });
+  // Croce bianca del Centro Circoncisione sulla mappa.
+  const ccx = (CENTER_BLD.c + CENTER_BLD.w / 2) * scale;
+  const ccy = (CENTER_BLD.r + CENTER_BLD.h / 2) * scale;
+  mctx.fillStyle = '#ffffff';
+  mctx.fillRect(ccx - 1, ccy - 4, 2, 8);
+  mctx.fillRect(ccx - 4, ccy - 1, 8, 2);
 }
 
 function drawMinimap() {
@@ -1885,6 +2127,7 @@ function spawnFor(character) {
   if (character === 'nizzo') return { x: 28 * TILE + TILE / 2, y: 26 * TILE + TILE / 2 };
   if (character === 'fitfede') return { x: 32 * TILE + TILE / 2, y: 26 * TILE + TILE / 2 };
   if (character === 'allepalle') return { x: 31 * TILE + TILE / 2, y: 27 * TILE + TILE / 2 };
+  if (character === 'andrea') return { x: 29 * TILE + TILE / 2, y: 27 * TILE + TILE / 2 };
   return { x: 30 * TILE + TILE / 2, y: 26 * TILE + TILE / 2 };
 }
 
