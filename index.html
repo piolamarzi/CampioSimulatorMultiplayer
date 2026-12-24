@@ -189,6 +189,12 @@
   #lobby-players li .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
   #room-badge { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); z-index: 10; pointer-events: none; color: #fff; font-size: 13px; letter-spacing: 2px; background: rgba(20, 40, 20, 0.55); border: 1px solid #66bb6a; border-radius: 20px; padding: 5px 14px; text-shadow: 0 1px 2px rgba(0,0,0,0.4); display: none; }
   #room-badge b { color: #fff59d; letter-spacing: 3px; }
+  #gun-hud { position: fixed; top: 78px; left: 15px; z-index: 10; pointer-events: none; color: #fff; font-size: 12px; letter-spacing: 1px; background: rgba(20, 20, 20, 0.55); border: 1px solid #ffb74d; border-radius: 16px; padding: 5px 12px; display: none; text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+  #gun-hud b { color: #fff59d; }
+  body.playing #gun-hud { display: block; }
+  #hit-notice { position: fixed; top: 34%; left: 50%; transform: translateX(-50%); z-index: 25; pointer-events: none; display: none; color: #fff; background: rgba(183, 28, 28, 0.9); border: 2px solid #ffcdd2; border-radius: 14px; padding: 10px 20px; font-size: 18px; letter-spacing: 2px; text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,0.5); white-space: nowrap; }
+  #btn-shoot { width: 58px; height: 58px; border-radius: 50%; font-size: 10px; letter-spacing: 1px; background: rgba(120, 20, 20, 0.6); }
+  #btn-shoot:active, #btn-shoot.active { background: rgba(229, 57, 53, 0.85); }
   #disconnect-screen { position: fixed; inset: 0; z-index: 200; display: none; justify-content: center; align-items: center; background: rgba(10, 20, 10, 0.85); color: #fff; text-align: center; padding: 20px; }
   .disconnect-card { background: #1b2e16; border: 2px solid #7cb342; border-radius: 16px; padding: 28px; max-width: 420px; display: flex; flex-direction: column; gap: 16px; align-items: center; }
   /* ---- Gioco su mobile, pausa e schermo intero ---- */
@@ -222,6 +228,7 @@
   body.touch #room-badge { top: 10px; font-size: 10px; letter-spacing: 1px; padding: 4px 10px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   body.touch #location-name { top: 10px; left: 12px; font-size: 11px; letter-spacing: 2px; }
   body.touch #menu-btn { top: 34px; left: 12px; }
+  body.touch #gun-hud { top: 74px; left: 12px; font-size: 10px; padding: 4px 10px; }
 
   #pause-screen { position: fixed; inset: 0; z-index: 220; display: none; justify-content: center; align-items: center; padding: 16px; background: rgba(8, 18, 8, 0.8); color: #fff; text-align: center; }
   .pause-card { background: rgba(20, 35, 15, 0.96); border: 2px solid #7cb342; border-radius: 16px; padding: 24px 22px; width: min(380px, 94vw); display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
@@ -229,6 +236,49 @@
   .pause-card .hint { font-size: 14px; color: #c8e6c9; line-height: 1.5; }
   .pause-card .pause-code { font-family: 'Courier New', monospace; font-size: 26px; font-weight: bold; letter-spacing: 6px; color: #fff59d; background: rgba(0,0,0,0.35); border: 1px dashed #aed581; border-radius: 10px; padding: 8px; user-select: all; -webkit-user-select: all; }
   .pause-card .btn { width: 100%; font-size: 15px; padding: 11px 14px; }
+
+  /* ---- Modalità storia (stile GTA) ---- */
+  #story-hud { position: fixed; top: 180px; right: 15px; z-index: 12; display: none; width: min(310px, 48vw); background: rgba(0, 0, 0, 0.84); border-left: 4px solid #f5b400; padding: 9px 13px 10px; color: #fff; font-family: 'Arial Black', Impact, sans-serif; text-align: left; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,0.45); }
+  #story-hud-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; font-size: 10px; letter-spacing: 1.5px; color: #f5b400; text-transform: uppercase; }
+  #story-hud-cash { color: #7ddc6b; font-size: 13px; letter-spacing: 1px; }
+  #story-hud-objective { font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; line-height: 1.35; margin-top: 5px; letter-spacing: 0.3px; }
+  #story-hud-items { font-family: Arial, Helvetica, sans-serif; font-size: 11px; font-weight: bold; letter-spacing: 1.5px; color: #f5b400; margin-top: 5px; display: none; }
+  #story-hud-dist { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #b0b0b0; margin-top: 4px; letter-spacing: 1.5px; }
+  #mission-banner { position: fixed; left: 0; right: 0; top: 20%; z-index: 24; display: none; text-align: center; pointer-events: none; padding: 14px 10px 16px; background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.88) 16%, rgba(0,0,0,0.88) 84%, rgba(0,0,0,0) 100%); font-family: 'Arial Black', Impact, sans-serif; text-transform: uppercase; }
+  #mission-banner.show { display: block; animation: mbIn 0.25s ease-out; }
+  #mission-banner .mb-kicker { color: #f5b400; font-size: 12px; letter-spacing: 5px; margin-bottom: 2px; }
+  #mission-banner .mb-title { color: #fff; font-size: clamp(22px, 5vw, 46px); letter-spacing: 3px; text-shadow: 3px 3px 0 rgba(0,0,0,0.95); }
+  #mission-banner .mb-sub { font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 13px; letter-spacing: 1.5px; color: #cfcfcf; margin-top: 5px; }
+  @keyframes mbIn { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
+  #mode-screen { position: fixed; inset: 0; z-index: 150; display: none; justify-content: center; align-items: center; padding: 20px 14px; overflow-y: auto; background: radial-gradient(ellipse at 50% 0%, #2b2b2b 0%, #0b0b0b 55%, #000 100%); color: #fff; font-family: 'Arial Black', Impact, sans-serif; touch-action: pan-y; }
+  .mode-wrap { width: min(760px, 96vw); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .mode-kicker { color: #f5b400; font-size: 11px; letter-spacing: 6px; text-transform: uppercase; }
+  .mode-title { font-size: clamp(24px, 5vw, 42px); letter-spacing: 4px; text-transform: uppercase; text-shadow: 3px 3px 0 #7a1f1f; }
+  .mode-sub { font-family: Georgia, serif; font-style: italic; color: #9a9a9a; font-size: 14px; letter-spacing: 1px; }
+  .mode-cards { display: flex; gap: 16px; width: 100%; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .mode-card { flex: 1 1 280px; max-width: 360px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: left; padding: 20px 20px 18px; background: #151515; border: 2px solid #3a3a3a; border-radius: 4px; color: #fff; font-family: inherit; cursor: pointer; transition: transform 0.12s, border-color 0.12s, background 0.12s; }
+  .mode-card:hover { transform: translateY(-3px); border-color: #f5b400; background: #1d1d1d; }
+  .mode-card.story { border-color: #7a1f1f; background: linear-gradient(160deg, #1b0d0d 0%, #111 70%); }
+  .mode-card.story:hover { border-color: #e53935; }
+  .mode-tag { font-size: 10px; letter-spacing: 3px; color: #f5b400; text-transform: uppercase; }
+  .mode-card.story .mode-tag { color: #ff5252; }
+  .mode-name { font-size: clamp(22px, 3.4vw, 30px); letter-spacing: 2px; text-transform: uppercase; }
+  .mode-desc { font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: 13px; line-height: 1.5; color: #bdbdbd; }
+  .mode-cta { margin-top: 4px; font-size: 12px; letter-spacing: 2px; color: #f5b400; text-transform: uppercase; }
+  .mode-card.story .mode-cta { color: #ff5252; }
+  body.touch #story-hud { top: 172px; right: 10px; width: min(232px, 58vw); padding: 7px 10px 8px; }
+  body.touch #story-hud-objective { font-size: 11px; }
+  body.touch #story-hud-head { font-size: 9px; }
+  body.touch #mission-banner { top: 16%; padding: 10px 8px 12px; }
+  @media (max-height: 460px) {
+    #mode-screen { align-items: flex-start; padding-top: 12px; }
+    .mode-card { padding: 12px 14px; }
+    .mode-desc { font-size: 12px; }
+  }
+  @media (max-height: 460px) and (orientation: landscape) {
+    body.touch #mission-banner { top: auto; bottom: 8px; padding: 6px 8px; }
+    #mission-banner .mb-title { font-size: 20px; }
+  }
 
   @media (max-width: 480px) {
     #title-screen h1 { font-size: 34px; letter-spacing: 3px; }
@@ -266,6 +316,19 @@
 <div id="stamina-bar-container"><div id="stamina-bar"></div></div>
 <div id="location-name">— PUIANELLO —</div>
 <div id="room-badge"></div>
+<div id="gun-hud">🔫 PISTOLA · COLPI A SEGNO: <b id="gun-hud-count">0</b> · F / SPAZIO per sparare</div>
+<div id="hit-notice"></div>
+<div id="story-hud">
+  <div id="story-hud-head"><span id="story-hud-mission">MISSIONE 1 · ROBA FREDDA</span><span id="story-hud-cash">€ 0</span></div>
+  <div id="story-hud-objective"></div>
+  <div id="story-hud-items"></div>
+  <div id="story-hud-dist"></div>
+</div>
+<div id="mission-banner">
+  <div class="mb-kicker"></div>
+  <div class="mb-title"></div>
+  <div class="mb-sub"></div>
+</div>
 <button id="menu-btn" type="button" aria-label="Menu di pausa">☰ MENU</button>
 <button id="fullscreen-btn-title" type="button">⛶ SCHERMO INTERO</button>
 
@@ -273,6 +336,7 @@
   <div id="joystick" aria-label="Joystick movimento"><div id="joystick-knob"></div></div>
   <div id="touch-buttons">
     <button id="btn-sprint" class="touch-btn" type="button">CORRI</button>
+    <button id="btn-shoot" class="touch-btn" type="button">SPARA</button>
     <div id="touch-row">
       <button id="btn-map" class="touch-btn" type="button">MAPPA</button>
       <button id="btn-interact" class="touch-btn" type="button">E</button>
@@ -301,8 +365,8 @@
     </div>
     <button id="solo-btn" class="btn secondary solo-btn" type="button">Gioca in solitaria (senza internet)</button>
     <div class="controls-info">
-      PC: WASD o Frecce — Muoviti · SHIFT — Corri · E / INVIO — Interagisci · M — Mappa<br>
-      Mobile: joystick a sinistra · CORRI, E e MAPPA a destra · MENU in alto
+      PC: WASD o Frecce — Muoviti · SHIFT — Corri · F / SPAZIO — Spara con la pistola · E / INVIO — Interagisci · M — Mappa<br>
+      Mobile: joystick a sinistra · CORRI, SPARA, E e MAPPA a destra · MENU in alto
     </div>
   </div>
 </div>
@@ -316,6 +380,29 @@
     <div class="section-title">Giocatori nel mondo</div>
     <ul id="lobby-players"></ul>
     <button id="enter-btn" class="btn" type="button">Entra nel mondo</button>
+  </div>
+</div>
+
+<div id="mode-screen">
+  <div class="mode-wrap">
+    <div class="mode-kicker">NUOVO MONDO</div>
+    <h2 class="mode-title">SCEGLI LA MODALITÀ</h2>
+    <p class="mode-sub">Puianello. Di giorno sembra un paese tranquillo. Di notte nessuno guarda.</p>
+    <div class="mode-cards">
+      <button id="mode-story-btn" class="mode-card story" type="button">
+        <div class="mode-tag">MODALITÀ STORIA</div>
+        <div class="mode-name">STORIA</div>
+        <div class="mode-desc">Missioni in stile GTA. Affari sporchi, gente che non scherza e lavoretti che nessuno vuole fare. Missioni: “Roba Fredda” e “Il Testimone”.</div>
+        <div class="mode-cta">Inizia la storia ▸</div>
+      </button>
+      <button id="mode-free-btn" class="mode-card" type="button">
+        <div class="mode-tag">MODALITÀ LIBERA</div>
+        <div class="mode-name">ESPLORAZIONE</div>
+        <div class="mode-desc">La solita Puianello: gira, esplora, spara agli NPC e gioca con gli amici. Senza missioni.</div>
+        <div class="mode-cta">Gioca libero ▸</div>
+      </button>
+    </div>
+    <button id="mode-back-btn" class="btn secondary solo-btn" type="button">Indietro</button>
   </div>
 </div>
 
@@ -363,9 +450,9 @@ window.addEventListener('resize', resize);
 
 // ---- Constants ----
 const TILE = 40;
-// Mappa ampliata: quasi quattro volte l'area originale.
-const MAP_COLS = 120;
-const MAP_ROWS = 100;
+// Mappa grande (220 x 170 tile): paese esteso con centro storico, quartieri e parchi.
+const MAP_COLS = 220;
+const MAP_ROWS = 170;
 const PLAYER_SPEED = 2.5;
 const SPRINT_SPEED = 4.5;
 const SPRINT_DRAIN = 0.4;
@@ -421,6 +508,16 @@ const CHARACTERS = {
       { speaker: '', text: 'Muoviti con WASD o il joystick. SHIFT o CORRI per correre. E per interagire.' },
     ],
   },
+  lanzi: {
+    id: 'lanzi', name: 'Lanzi', shirt: '#8d6e63', hair: '#bdbdbd',
+    pants: '#455a64', skin: '#ffcc80', shoes: '#3e2723', gender: 'male', bald: true,
+    intro: [
+      { speaker: 'Lanzi', text: 'Buongiorno ragazzi! Mi chiamo Lanzi e sono il signore del gruppo.' },
+      { speaker: 'Lanzi', text: 'Con questa pelata al centro e i capelli grigi mi riconosce tutto il paese. Facciamo un giro per Puianello?' },
+      { speaker: 'Lanzi', text: 'Ho visto lo Sport Cafè in centro e una bella piazza con la fontana. Andiamo a dare un’occhiata?' },
+      { speaker: '', text: 'Muoviti con WASD o il joystick. SHIFT o CORRI per correre. E per interagire.' },
+    ],
+  },
 };
 const CHARACTER_LIST = Object.values(CHARACTERS);
 
@@ -442,11 +539,35 @@ const T = {
   CRATE: 19, CHURCH_DOOR: 20, ARCH: 21, RUBBLE_PILE: 22, BROKEN_WALL: 23,
   FLOWER_RED: 24, FLOWER_YELLOW: 25, BUSH: 26,
   CENTER_WALL: 27, CENTER_FLOOR: 28, CENTER_DOOR: 29, PATH: 30,
+  SIDEWALK: 31, CROSSWALK: 32, PARKING: 33, PLAZA: 34, HEDGE: 35,
+  FOUNTAIN: 36, CAR: 37, DESK: 38, CHAIR: 39, BED: 40, CABINET: 41, MEDCROSS: 42,
 };
 
 // ---- Map Generation ----
-// Mappa della cittadina: fiume a ovest, centro storico attorno alla piazza,
-// chiesa, giardini, parchi e quartieri residenziali con strade ordinate.
+// Mappa della cittadina (220 x 170 tile): fiume a ovest con lungofiume,
+// centro storico con piazza, municipio e chiesa, quartieri residenziali,
+// parchi, parcheggi e il Centro Circoncisione (ambulatorio) a sud-est.
+const CHURCH_BLD = { r: 36, c: 60, h: 15, w: 16 };
+const CENTER_BLD = { r: 78, c: 122, h: 17, w: 25, name: 'Centro Circoncisione' };
+const MUNICIPIO_BLD = { r: 35, c: 82, h: 10, w: 20, name: 'Municipio' };
+const SCHOOL_BLD = { r: 80, c: 46, h: 12, w: 21, name: 'Scuola Elementare' };
+const BAR_BLD = { r: 67, c: 84, h: 7, w: 9, name: 'Sport Cafè' };
+
+const buildingLabels = [
+  { r: CENTER_BLD.r, c: CENTER_BLD.c, w: CENTER_BLD.w, text: CENTER_BLD.name, cross: true },
+  { r: MUNICIPIO_BLD.r, c: MUNICIPIO_BLD.c, w: MUNICIPIO_BLD.w, text: MUNICIPIO_BLD.name },
+  { r: SCHOOL_BLD.r, c: SCHOOL_BLD.c, w: SCHOOL_BLD.w, text: SCHOOL_BLD.name },
+  { r: BAR_BLD.r, c: BAR_BLD.c, w: BAR_BLD.w, text: BAR_BLD.name },
+];
+
+// Insegne interne dell'ambulatorio.
+const roomLabels = [
+  { r: 80, c: 127, text: "SALA D'ATTESA" },
+  { r: 81, c: 134, text: 'RECEPTION' },
+  { r: 84, c: 142, text: 'AMBULATORIO' },
+  { r: 91, c: 142, text: 'SALA OPERATORIA' },
+];
+
 function generateMap() {
   const map = [];
   for (let r = 0; r < MAP_ROWS; r++) {
@@ -455,207 +576,166 @@ function generateMap() {
   }
   const inMap = (r, c) => r > 0 && r < MAP_ROWS - 1 && c > 0 && c < MAP_COLS - 1;
   const set = (r, c, t) => { if (inMap(r, c)) map[r][c] = t; };
-  const roadRect = (r0, c0, r1, c1) => {
-    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) set(r, c, T.ROAD);
-  };
+
+  // -- Strade (2 tile larghe) con marciapiedi automatici --
+  const roadEW = (r, c0, c1) => { for (let c = c0; c <= c1; c++) { set(r, c, T.ROAD); set(r + 1, c, T.ROAD); } };
+  const roadNS = (c, r0, r1) => { for (let r = r0; r <= r1; r++) { set(r, c, T.ROAD); set(r, c + 1, T.ROAD); } };
+  roadEW(28, 1, 214);    // Via del Sole
+  roadEW(62, 1, 214);    // Corso Vittorio Emanuele
+  roadEW(96, 1, 214);    // Via del Centro
+  roadEW(118, 1, 214);   // Viale della Stazione
+  roadNS(38, 2, 166);    // Via Giovanni
+  roadNS(77, 2, 166);    // Via del Giardino
+  roadNS(104, 2, 166);   // Via Roma
+  roadNS(167, 2, 166);   // Via del Parco
+
+  // -- Fiume a ovest, rive e ponti --
+  for (let r = 2; r <= 167; r++) for (let c = 6; c <= 10; c++) map[r][c] = T.WATER;
+  for (const rr of [28, 29, 62, 63, 96, 97, 118, 119]) for (let c = 5; c <= 11; c++) set(rr, c, T.BRIDGE);
+
+  // -- Marciapiedi lungo tutte le strade --
+  for (let r = 1; r < MAP_ROWS - 1; r++) {
+    for (let c = 1; c < MAP_COLS - 1; c++) {
+      if (map[r][c] !== T.GRASS) continue;
+      if (map[r - 1][c] === T.ROAD || map[r + 1][c] === T.ROAD || map[r][c - 1] === T.ROAD || map[r][c + 1] === T.ROAD) {
+        map[r][c] = T.SIDEWALK;
+      }
+    }
+  }
+
+  // -- Strisce pedonali --
+  const zebraEW = (r, c) => { set(r, c, T.CROSSWALK); set(r + 1, c, T.CROSSWALK); };
+  const zebraNS = (c, r) => { set(r, c, T.CROSSWALK); set(r, c + 1, T.CROSSWALK); };
+  zebraEW(62, 84); zebraEW(62, 101); zebraEW(62, 108);
+  zebraEW(96, 110); zebraEW(96, 134);
+  zebraEW(28, 68); zebraEW(118, 112);
+  zebraNS(104, 60); zebraNS(77, 55); zebraNS(167, 60);
+
+  // -- Sentieri: lungofiume e parchi --
   const pathRect = (r0, c0, r1, c1) => {
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
       if (inMap(r, c) && (map[r][c] === T.GRASS || map[r][c] === T.PATH)) map[r][c] = T.PATH;
     }
   };
-  // Punti importanti: niente decorazioni vicino a porte, personaggi e punti interattivi.
-  const reserved = [
-    [6, 6, 1], [42, 38, 1], [92, 104, 2],
-    [25, 30, 1], [28, 28, 1], [22, 26, 1], [20, 30, 1], [18, 42, 1],
-    [39, 48, 1], [39, 75, 1], [54, 6, 1], [1, 1, 1],
-  ];
-  const nearReserved = (r, c) => reserved.some(([rr, cc, rad]) => Math.abs(r - rr) <= rad && Math.abs(c - cc) <= rad);
-  const nearDoor = (r, c) => {
-    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-      const t = map[r + dr] && map[r + dr][c + dc];
-      if (t === T.DOOR || t === T.CHURCH_DOOR || t === T.CENTER_DOOR) return true;
-    }
-    return false;
-  };
-  // Mette una decorazione solo sull'erba libera, senza bloccare porte o punti utili.
-  const deco = (r, c, t) => {
-    if (!inMap(r, c) || map[r][c] !== T.GRASS) return;
-    if (nearDoor(r, c) || nearReserved(r, c)) return;
-    map[r][c] = t;
-  };
+  pathRect(3, 5, 166, 5);      // Lungofiume, riva ovest
+  pathRect(3, 11, 166, 11);    // Lungofiume, riva est
 
-  // -- Strade --
-  roadRect(24, 1, 25, 118);      // Corso principale (est-ovest)
-  roadRect(1, 29, 98, 30);       // Via maestra (nord-sud)
-  roadRect(14, 7, 15, 112);      // Via del Sole (nord)
-  roadRect(2, 15, 96, 16);       // Via laterale ovest
-  roadRect(64, 1, 65, 112);      // Viale sud
-  roadRect(2, 63, 98, 64);       // Viale est
-  roadRect(78, 7, 79, 106);      // Via del Centro (davanti al Centro Circoncisione)
-  roadRect(66, 44, 96, 45);      // Via laterale sud
-  roadRect(2, 84, 96, 85);       // Via laterale est
-  roadRect(45, 67, 46, 112);     // Via del Parco (est)
-
-  // -- Fiume lungo il lato ovest e ponti --
-  for (let r = 2; r <= 97; r++) {
-    map[r][3] = T.WATER; map[r][4] = T.WATER; map[r][5] = T.WATER;
-  }
-  for (let c = 3; c <= 5; c++) {
-    map[24][c] = T.BRIDGE; map[25][c] = T.BRIDGE;
-    map[64][c] = T.BRIDGE; map[65][c] = T.BRIDGE;
-  }
-
-  // -- Piazza Centrale --
-  for (let r = 20; r < 30; r++) for (let c = 26; c < 34; c++) map[r][c] = T.FLOOR;
-  map[25][30] = T.STATUE;
-  map[22][28] = T.BENCH; map[22][32] = T.BENCH;
-  map[28][28] = T.WELL;
-  map[24][27] = T.LAMP; map[24][33] = T.LAMP;
-  map[26][27] = T.LAMP; map[26][33] = T.LAMP;
-  map[22][26] = T.SIGN; map[20][30] = T.SIGN;
-  map[20][27] = T.FLOWER_RED; map[20][32] = T.FLOWER_YELLOW;
+  // -- Piazza della Concordia --
+  for (let r = 44; r <= 60; r++) for (let c = 80; c <= 102; c++) map[r][c] = T.PLAZA;
+  set(52, 91, T.FOUNTAIN);
+  set(46, 88, T.STATUE);
+  set(57, 99, T.WELL);
+  set(57, 81, T.SIGN);
+  set(31, 60, T.SIGN); // cartello di Via del Sole
+  [[47, 84], [47, 96], [56, 84], [56, 96]].forEach(([r, c]) => set(r, c, T.BENCH));
+  [[45, 81], [45, 101], [59, 81], [59, 101], [45, 91], [59, 91]].forEach(([r, c]) => set(r, c, T.LAMP));
+  [[54, 83], [54, 99], [56, 88], [56, 94]].forEach(([r, c]) => set(r, c, T.FLOWER));
 
   // -- Edifici principali --
-  buildChurch(map, 16, 38, 8, 10);
+  buildChurch(map, CHURCH_BLD.r, CHURCH_BLD.c, CHURCH_BLD.h, CHURCH_BLD.w);
+  // Sagrato della chiesa (piazza lastricata davanti alla facciata).
+  for (let r = 51; r <= 60; r++) for (let c = 58; c <= 75; c++) map[r][c] = T.PLAZA;
+  [[52, 60], [52, 73], [59, 60], [59, 73]].forEach(([r, c]) => set(r, c, T.BENCH));
+  [[51, 59], [51, 74], [60, 59], [60, 74]].forEach(([r, c]) => set(r, c, T.LAMP));
+  set(51, 64, T.FLOWER); set(51, 70, T.FLOWER_RED);
+
+  buildLandmark(map, MUNICIPIO_BLD.r, MUNICIPIO_BLD.c, MUNICIPIO_BLD.h, MUNICIPIO_BLD.w, true);
   buildCenter(map, CENTER_BLD.r, CENTER_BLD.c, CENTER_BLD.h, CENTER_BLD.w);
-  // Casa isolata di Grinch, lontana dal centro abitato.
-  buildHouse(map, 88, 101, 8, 8);
+  buildLandmark(map, BAR_BLD.r, BAR_BLD.c, BAR_BLD.h, BAR_BLD.w, true);
+  buildLandmark(map, SCHOOL_BLD.r, SCHOOL_BLD.c, SCHOOL_BLD.h, SCHOOL_BLD.w, true);
+  // Casa isolata di Grinch, in fondo al quartiere sud-est.
+  buildHouse(map, 137, 199, 7, 7);
 
-  // -- Abitazioni --
-  const houses = [
-    // Quartiere nord-ovest
-    [3, 9, 7, 5], [3, 18, 7, 5], [3, 24, 7, 5],
-    [17, 10, 5, 5], [17, 18, 5, 6],
-    // Quartiere nord-est
-    [3, 34, 7, 6], [3, 42, 7, 7], [3, 51, 7, 6],
-    [17, 50, 5, 6],
-    // Centro storico, lato ovest
-    [27, 9, 6, 5], [36, 9, 6, 5], [45, 9, 6, 5], [55, 9, 6, 5],
-    [27, 18, 5, 5],
-    [42, 18, 6, 5], [42, 24, 6, 5],
-    [51, 18, 6, 5], [51, 24, 6, 5],
-    [59, 18, 5, 5], [59, 24, 5, 5],
-    // Centro storico, lato est
-    [28, 34, 6, 5], [28, 49, 6, 5], [28, 55, 6, 5],
-    [51, 34, 6, 5], [51, 41, 6, 5], [51, 48, 6, 5], [51, 55, 6, 5],
-    [59, 34, 5, 5], [59, 41, 5, 5], [59, 48, 5, 5], [59, 55, 5, 5],
-    // Periferia sud-ovest, nord del viale
-    [68, 9, 6, 5],
-    [68, 17, 6, 5], [68, 24, 6, 5],
-    [68, 32, 6, 5], [68, 38, 6, 5],
-    [68, 47, 6, 6], [68, 55, 6, 6],
-    // Periferia sud-ovest, sud del viale
-    [82, 17, 6, 5], [82, 24, 6, 5],
-    [82, 32, 6, 5], [82, 38, 6, 5],
-    [82, 47, 6, 6], [82, 55, 6, 6],
-    [90, 9, 5, 5],
-    [90, 17, 5, 5], [90, 24, 5, 5],
-    [90, 32, 5, 5], [90, 38, 5, 5],
-    [90, 47, 5, 6], [90, 55, 5, 6],
-    // Periferia nord-est
-    [3, 69, 7, 6], [3, 77, 7, 6], [3, 89, 7, 6], [3, 98, 7, 6], [3, 107, 7, 6],
-    [17, 69, 5, 6], [17, 77, 5, 6], [17, 89, 5, 6], [17, 98, 5, 6], [17, 107, 5, 6],
-    // Periferia est, tra via maestra e via del parco
-    [28, 68, 6, 5], [28, 75, 6, 5],
-    [28, 88, 6, 6], [28, 97, 6, 6], [28, 106, 6, 6],
-    [36, 88, 5, 6], [36, 97, 5, 6], [36, 106, 5, 6],
-    // Periferia est, tra via del parco e viale sud
-    [48, 68, 6, 5], [48, 75, 6, 5],
-    [56, 68, 6, 5], [56, 75, 6, 5],
-    [48, 88, 6, 6], [48, 97, 6, 6], [48, 106, 6, 6],
-    [56, 88, 6, 6], [56, 97, 6, 6], [56, 106, 6, 6],
-    // Periferia sud-est (a ovest e a est del Centro)
-    [68, 88, 6, 6], [68, 96, 6, 6], [68, 105, 6, 5],
-    [82, 67, 6, 5], [82, 74, 6, 5], [82, 89, 6, 5],
-    [90, 67, 5, 5], [90, 74, 5, 5], [90, 89, 5, 5],
-  ];
-  houses.forEach(([r, c, h, w]) => buildHouse(map, r, c, h, w));
+  // -- Parco del Sole (est): vialetti, laghetto, panchine --
+  pathRect(34, 174, 58, 174);
+  pathRect(34, 210, 58, 210);
+  pathRect(34, 174, 34, 210);
+  pathRect(58, 174, 58, 210);
+  pathRect(46, 174, 46, 210);
+  pathRect(34, 192, 58, 192);
+  for (let r = 38; r <= 42; r++) for (let c = 180; c <= 188; c++) set(r, c, T.WATER);
+  set(59, 192, T.SIGN);
+  [[45, 182], [45, 198], [47, 182], [47, 198]].forEach(([r, c]) => set(r, c, T.BENCH));
+  [[35, 176], [35, 208], [56, 176], [56, 208], [44, 196], [49, 178], [53, 184], [53, 200]].forEach(([r, c]) => set(r, c, T.TREE));
+  [[37, 176], [43, 198], [49, 186], [55, 194]].forEach(([r, c]) => set(r, c, T.FLOWER));
 
-  // -- Parchi, giardini e vialetti --
-  // Asse pedonale dalla chiesa al Giardino dei Fiori
-  pathRect(26, 42, 38, 42);
-  // Giardino dei Fiori (centro-est)
-  pathRect(39, 41, 39, 54);
-  pathRect(39, 41, 48, 41);
-  pathRect(44, 42, 44, 54);
+  // -- Giardino dei Fiori (tra Via Roma e Via del Parco) --
+  pathRect(66, 157, 76, 157);
+  pathRect(71, 150, 71, 164);
+  set(71, 150, T.SIGN);
+  const gardenCols = [151, 152, 153, 154, 155, 159, 160, 161, 162, 163];
+  const gardenRows = [67, 68, 69, 70, 72, 73, 74, 75];
   const gardenColors = [T.FLOWER, T.FLOWER_RED, T.FLOWER_YELLOW];
-  [[41, 43], [41, 45], [41, 47], [41, 49], [41, 51], [41, 53],
-   [42, 43], [42, 45], [42, 47], [42, 49], [42, 51], [42, 53],
-   [46, 43], [46, 45], [46, 47], [46, 49], [46, 51], [46, 53],
-   [47, 43], [47, 45], [47, 47], [47, 49], [47, 51], [47, 53]].forEach(([r, c]) => {
-    if (map[r][c] === T.GRASS) map[r][c] = gardenColors[Math.floor(rng() * 3)];
-  });
-  set(39, 48, T.SIGN); // cartello del giardino
-  // Parco del Sole (est)
-  pathRect(39, 67, 39, 82);
-  pathRect(35, 75, 43, 75);
-  // Parco del centro storico (ovest)
-  pathRect(35, 18, 35, 28);
-  pathRect(32, 23, 39, 23);
-  // Lungofiume
-  pathRect(8, 6, 21, 6);
-  pathRect(28, 6, 61, 6);
-  pathRect(68, 6, 90, 6);
+  gardenRows.forEach((r, ri) => gardenCols.forEach((c, ci) => {
+    if (map[r][c] === T.GRASS) map[r][c] = gardenColors[(ri + ci) % 3];
+  }));
+  set(70, 156, T.BENCH); set(72, 158, T.BENCH);
+  set(67, 150, T.TREE); set(75, 164, T.TREE);
+  set(66, 156, T.LAMP); set(76, 158, T.LAMP);
+  // Siepi ordinate lungo i bordi del giardino.
+  for (let c = 151; c <= 163; c += 2) { set(65, c, T.HEDGE); set(77, c, T.HEDGE); }
 
-  // -- Alberi e lampioni lungo le strade --
-  for (let c = 8; c <= 116; c += 6) {
-    deco(22, c, T.TREE); deco(27, c, T.TREE);
-    deco(62, c, T.TREE); deco(67, c, T.TREE);
-  }
-  for (let r = 4; r <= 96; r += 6) {
-    deco(r, 28, T.TREE); deco(r, 31, T.TREE);
-    deco(r, 62, T.TREE); deco(r, 65, T.TREE);
-  }
-  [12, 20, 38, 46, 54, 74, 82, 90, 98, 106, 114].forEach(c => {
-    deco(23, c, T.LAMP); deco(26, c, T.LAMP);
-  });
-  [8, 18, 34, 52, 60, 70, 86, 92].forEach(r => {
-    deco(r, 28, T.LAMP); deco(r, 31, T.LAMP);
-  });
+  // -- Parcheggi con auto in sosta --
+  const parkingRect = (r0, c0, r1, c1) => {
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (inMap(r, c) && map[r][c] === T.GRASS) map[r][c] = T.PARKING;
+  };
+  parkingRect(99, 127, 104, 141);   // parcheggio del Centro Circoncisione
+  [129, 132, 135, 138].forEach(c => { if (inMap(101, c)) map[101][c] = T.CAR; });
+  parkingRect(66, 108, 69, 120);    // parcheggio vicino al Corso
+  [110, 113, 116, 119].forEach(c => { if (inMap(67, c)) map[67][c] = T.CAR; });
+  parkingRect(66, 48, 69, 62);      // parcheggio della scuola
+  [50, 53, 56, 59].forEach(c => { if (inMap(67, c)) map[67][c] = T.CAR; });
 
-  // -- Parchi: panchine, fiori e alberi --
-  // Parco del centro storico
-  deco(32, 19, T.TREE); deco(32, 27, T.TREE);
-  deco(38, 19, T.TREE); deco(38, 27, T.TREE);
-  deco(34, 20, T.BENCH); deco(36, 26, T.BENCH);
-  [[33, 20], [33, 26], [37, 21], [37, 25], [34, 24], [36, 21]].forEach(([r, c]) =>
-    deco(r, c, rng() > 0.5 ? T.FLOWER : T.FLOWER_RED));
-  // Parco del Sole
-  deco(36, 69, T.TREE); deco(36, 80, T.TREE);
-  deco(42, 69, T.TREE); deco(42, 80, T.TREE);
-  deco(37, 72, T.TREE); deco(41, 78, T.TREE);
-  deco(38, 71, T.BENCH); deco(40, 79, T.BENCH);
-  deco(39, 68, T.LAMP); deco(39, 82, T.LAMP);
-  [[37, 77], [38, 78], [40, 70], [41, 72], [36, 74], [42, 76]].forEach(([r, c]) =>
-    deco(r, c, rng() > 0.5 ? T.FLOWER_YELLOW : T.FLOWER_RED));
-  // Giardino dei Fiori: panchine e lampioni
-  deco(48, 46, T.BENCH); deco(48, 50, T.BENCH);
-  deco(40, 42, T.LAMP); deco(40, 54, T.LAMP);
+  // -- Abitazioni: case indipendenti con giardino, riempite in modo automatico --
+  const noHouseRects = [[32, 171, 61, 213]]; // area del Parco del Sole
+  const tryHouse = (r, c, h, w) => {
+    if (r < 2 || c < 2 || r + h + 1 >= MAP_ROWS - 1 || c + w + 1 >= MAP_COLS - 1) return;
+    if (noHouseRects.some(([r0, c0, r1, c1]) => r - 1 <= r1 && r + h >= r0 && c - 1 <= c1 && c + w >= c0)) return;
+    for (let rr = r - 1; rr <= r + h; rr++)
+      for (let cc = c - 1; cc <= c + w; cc++)
+        if (map[rr][cc] !== T.GRASS) return;
+    buildHouse(map, r, c, h, w);
+  };
+  const houseCols = [13, 23, 33, 42, 52, 62, 82, 92, 108, 118, 128, 138, 148, 158, 172, 182, 192, 202];
+  const houseRows = [4, 15, 33, 47, 67, 82, 101, 124, 137];
+  houseRows.forEach(r => houseCols.forEach(c => tryHouse(r, c, 7, 6)));
 
-  // -- Angoli verdi e fiori sparsi --
-  // Fiori vicino a Fitfede
-  deco(5, 8, T.FLOWER); deco(7, 8, T.FLOWER_RED);
-  deco(5, 7, T.FLOWER_YELLOW); deco(7, 7, T.FLOWER);
-  // Vegetazione lungo il fiume
-  for (let r = 8; r <= 92; r += 7) {
-    deco(r, 7, T.TREE);
-    deco(r + 1, 1, T.TREE);
-    deco(r + 3, 2, T.BUSH);
+  // -- Alberi e lampioni lungo i viali --
+  const deco = (r, c, t) => {
+    if (!inMap(r, c) || map[r][c] !== T.GRASS) return;
+    map[r][c] = t;
+  };
+  for (let c = 8; c <= 212; c += 6) {
+    deco(26, c, T.TREE); deco(31, c, T.TREE);
+    deco(60, c, T.TREE); deco(65, c, T.TREE);
+    deco(94, c, T.TREE); deco(99, c, T.TREE);
+    deco(116, c, T.TREE); deco(121, c, T.TREE);
   }
-  // Cespugli sparsi
-  [[13, 20], [17, 25], [32, 12], [37, 16], [48, 57], [6, 56], [12, 72],
-   [31, 76], [70, 22], [82, 25], [94, 18], [72, 92], [91, 110], [85, 99],
-   [96, 100]].forEach(([r, c]) => deco(r, c, T.BUSH));
-  // Angolo verde a ovest del Centro Circoncisione
-  [[69, 67], [71, 70], [74, 67]].forEach(([r, c]) => deco(r, c, T.TREE));
-  [[70, 66], [73, 70], [75, 66]].forEach(([r, c]) => deco(r, c, rng() > 0.5 ? T.FLOWER : T.FLOWER_YELLOW));
-  // Boschetto attorno alla casa di Grinch
-  [[86, 98], [84, 104], [87, 111], [97, 102], [97, 108], [93, 111],
-   [80, 102], [74, 104]].forEach(([r, c]) => deco(r, c, T.TREE));
-  [[90, 112], [88, 99], [96, 106]].forEach(([r, c]) =>
-    deco(r, c, rng() > 0.5 ? T.FLOWER : T.FLOWER_YELLOW));
-  // Angolo verde a nord-est
-  for (let r = 4; r <= 20; r += 5) for (let c = 113; c <= 117; c += 2) deco(r, c, T.TREE);
+  for (let c = 11; c <= 212; c += 12) {
+    deco(26, c, T.LAMP); deco(31, c, T.LAMP);
+    deco(60, c, T.LAMP); deco(65, c, T.LAMP);
+    deco(94, c, T.LAMP); deco(99, c, T.LAMP);
+    deco(116, c, T.LAMP); deco(121, c, T.LAMP);
+  }
+  for (let r = 6; r <= 160; r += 6) {
+    deco(r, 36, T.TREE); deco(r, 41, T.TREE);
+    deco(r, 75, T.TREE); deco(r, 80, T.TREE);
+    deco(r, 102, T.TREE); deco(r, 107, T.TREE);
+    deco(r, 165, T.TREE); deco(r, 170, T.TREE);
+  }
+  for (let r = 9; r <= 160; r += 12) {
+    deco(r, 36, T.LAMP); deco(r, 41, T.LAMP);
+    deco(r, 75, T.LAMP); deco(r, 80, T.LAMP);
+    deco(r, 102, T.LAMP); deco(r, 107, T.LAMP);
+    deco(r, 165, T.LAMP); deco(r, 170, T.LAMP);
+  }
+  // Vegetazione lungo il fiume e cespugli sparsi.
+  for (let r = 8; r <= 160; r += 7) {
+    deco(r, 3, T.TREE); deco(r + 2, 1, T.BUSH); deco(r + 3, 12, rng() > 0.5 ? T.FLOWER : T.FLOWER_YELLOW);
+  }
+  [[19, 24], [41, 22], [53, 30], [75, 24], [70, 58], [58, 50], [112, 24], [128, 160], [112, 152], [66, 152], [132, 74], [150, 70], [150, 150], [104, 186], [152, 190], [22, 208], [132, 208]].forEach(([r, c]) => deco(r, c, T.BUSH));
+  // Boschetto attorno alla casa di Grinch.
+  [[134, 197], [132, 206], [136, 210], [147, 198], [148, 206], [145, 197], [134, 209], [146, 211]].forEach(([r, c]) => deco(r, c, T.TREE));
 
   // -- Bordi della mappa --
   for (let c = 0; c < MAP_COLS; c++) {
@@ -670,7 +750,6 @@ function generateMap() {
     map[0][c] = T.TREE;
     map[MAP_ROWS - 1][c] = T.TREE;
   }
-
   return map;
 }
 
@@ -688,6 +767,8 @@ function buildHouse(map, r0, c0, h, w) {
       map[r][c] = T.FLOOR;
     }
   }
+  // Gradino d'ingresso.
+  if (doorR + 1 < MAP_ROWS && doorC < MAP_COLS && map[doorR + 1][doorC] === T.GRASS) map[doorR + 1][doorC] = T.PATH;
 }
 
 function buildChurch(map, r0, c0, h, w) {
@@ -703,12 +784,23 @@ function buildChurch(map, r0, c0, h, w) {
   if (r0 + 2 < MAP_ROWS && doorC < MAP_COLS) map[r0 + 2][doorC] = T.INTERACT;
 }
 
-// -- Centro Circoncisione: edificio speciale con ingresso e insegna --
-const CENTER_BLD = { r: 68, c: 72, h: 8, w: 11, name: 'Centro Circoncisione' };
-const buildingLabels = [
-  { r: CENTER_BLD.r, c: CENTER_BLD.c, w: CENTER_BLD.w, text: CENTER_BLD.name },
-];
+// Edificio pubblico generico (municipio, scuola, bar).
+function buildLandmark(map, r0, c0, h, w, withInteract) {
+  for (let r = r0; r < r0 + h && r < MAP_ROWS; r++) {
+    for (let c = c0; c < c0 + w && c < MAP_COLS; c++) map[r][c] = T.WALL;
+  }
+  for (let r = r0 + 1; r < r0 + h - 1 && r < MAP_ROWS; r++) {
+    for (let c = c0 + 1; c < c0 + w - 1 && c < MAP_COLS; c++) map[r][c] = T.FLOOR;
+  }
+  const doorR = r0 + h - 1;
+  const doorC = c0 + Math.floor(w / 2);
+  if (doorR < MAP_ROWS && doorC < MAP_COLS) map[doorR][doorC] = T.DOOR;
+  if (withInteract && r0 + 2 < MAP_ROWS && doorC < MAP_COLS) map[r0 + 2][doorC] = T.INTERACT;
+  if (doorR + 1 < MAP_ROWS && doorC < MAP_COLS && map[doorR + 1][doorC] === T.GRASS) map[doorR + 1][doorC] = T.PATH;
+}
 
+// -- Centro Circoncisione: un vero ambulatorio con sala d'attesa, reception,
+//    ambulatorio e sala operatoria. --
 function buildCenter(map, r0, c0, h, w) {
   for (let r = r0; r < r0 + h && r < MAP_ROWS; r++) {
     for (let c = c0; c < c0 + w && c < MAP_COLS; c++) map[r][c] = T.CENTER_WALL;
@@ -719,13 +811,35 @@ function buildCenter(map, r0, c0, h, w) {
   const doorR = r0 + h - 1;
   const doorC = c0 + Math.floor(w / 2);
   if (doorR < MAP_ROWS && doorC < MAP_COLS) map[doorR][doorC] = T.CENTER_DOOR;
-  // Piazzale d'ingresso e vialetto verso la strada.
-  for (let r = r0 + h; r <= r0 + h + 1 && r < MAP_ROWS; r++) {
-    for (let c = doorC - 4; c <= doorC + 4; c++) {
-      if (r > 0 && c > 0 && c < MAP_COLS && map[r][c] === T.GRASS) map[r][c] = T.PATH;
-    }
-  }
-  if (r0 + h < MAP_ROWS && doorC - 2 >= 0) map[r0 + h][doorC - 2] = T.SIGN;
+
+  // Divisorio interno: a ovest la sala d'attesa, a est l'ambulatorio e la sala operatoria.
+  const wallC = c0 + 16;
+  for (let r = r0 + 1; r <= r0 + h - 2; r++) map[r][wallC] = T.CENTER_WALL;
+  map[r0 + 4][wallC] = T.CENTER_FLOOR;    // ingresso ambulatorio
+  map[r0 + 12][wallC] = T.CENTER_FLOOR;   // ingresso sala operatoria
+  for (let c = wallC; c <= c0 + w - 2; c++) map[r0 + 8][c] = T.CENTER_WALL; // muro tra i due locali
+
+  // Sala d'attesa (ala ovest): file di sedie e un tavolino.
+  [c0 + 2, c0 + 4, c0 + 6].forEach(c => { for (let r = r0 + 6; r <= r0 + 12; r++) map[r][c] = T.CHAIR; });
+  map[r0 + 8][c0 + 8] = T.DESK;
+  map[r0 + 13][c0 + 1] = T.CABINET;
+
+  // Reception: bancone e sedia dell'addetto.
+  for (let c = c0 + 10; c <= c0 + 13; c++) map[r0 + 7][c] = T.DESK;
+  map[r0 + 5][c0 + 11] = T.CHAIR;
+
+  // Ambulatorio (locale a nord-est).
+  map[r0 + 3][c0 + 20] = T.DESK; map[r0 + 3][c0 + 21] = T.DESK;
+  map[r0 + 5][c0 + 19] = T.CHAIR;
+  [c0 + 18, c0 + 20, c0 + 22].forEach(c => { map[r0 + 1][c] = T.CABINET; });
+
+  // Sala operatoria (locale a sud-est).
+  [c0 + 19, c0 + 20, c0 + 21].forEach(c => { map[r0 + 11][c] = T.BED; });
+  [c0 + 18, c0 + 20, c0 + 22].forEach(c => { map[r0 + 9][c] = T.CABINET; });
+  map[r0 + 14][c0 + 20] = T.MEDCROSS;
+
+  // Insegna sul marciapiede davanti all'ingresso.
+  map[r0 + h][doorC - 3] = T.SIGN;
 }
 
 let gameMap = null;
@@ -733,21 +847,21 @@ let gameMap = null;
 // ---- Interaction points ----
 const residents = [
   {
-    r: 6, c: 6,
+    r: 71, c: 153,
     name: 'Fitfede',
     dialogue: [
-      { speaker: 'Fitfede', text: 'Ciao! Io sono Fitfede. Vivo qui e adoro prendermi cura dei fiori di Puianello.' },
+      { speaker: 'Fitfede', text: 'Ciao! Io sono Fitfede. Ho appena finito di curare le aiuole del Giardino dei Fiori.' },
       { speaker: 'Fitfede', text: 'Sono felice che tu sia passato: questa città ha tante storie e nuovi amici da conoscere!' }
     ],
     hairColor: '#f6d365',
     shirtColor: '#e91e63'
   },
   {
-    r: 42, c: 38,
+    r: 64, c: 112,
     name: 'Nizzo',
     dialogue: [
-      { speaker: 'Nizzo', text: 'Ehi, ciao! Io sono Nizzo. Sto esplorando questa zona della città.' },
-      { speaker: 'Nizzo', text: 'Se continui lungo la strada troverai nuovi angoli verdi e tante sorprese!' }
+      { speaker: 'Nizzo', text: 'Ehi, ciao! Io sono Nizzo. Sto esplorando il Corso e i vicoli del centro.' },
+      { speaker: 'Nizzo', text: 'Se continui lungo la strada troverai il Municipio, la chiesa e tanti angoli verdi!' }
     ],
     hairColor: '#2b211b',
     shirtColor: '#111111',
@@ -756,11 +870,11 @@ const residents = [
     outfit: 'casual'
   },
   {
-    r: 92, c: 104,
+    r: 144, c: 202,
     name: 'Grinch',
     dialogue: [
-      { speaker: 'Grinch', text: 'Oh, guarda chi si vede... Campio in esplorazione! Cerca di non perderti, eh?' },
-      { speaker: 'Grinch', text: 'Scherzo! Se vuoi, posso indicarti la strada. Questa casa isolata è il mio rifugio.' },
+      { speaker: 'Grinch', text: 'Oh, guarda chi si vede... in giro fino a questa casa isolata! Cerca di non perderti, eh?' },
+      { speaker: 'Grinch', text: 'Scherzo! Se vuoi, posso indicarti la strada. Questa casa in fondo al paese è il mio rifugio.' },
       { speaker: 'Grinch', text: 'Però ammettilo: con quelle gambe lunghe sembri sempre di fretta!' }
     ],
     hairColor: '#263238',
@@ -774,15 +888,23 @@ const residents = [
 
 const interactions = [
   {
-    r: 25, c: 30,
+    r: 46, c: 88,
     name: 'Statua del Fondatore',
     dialogue: [
-      { speaker: 'Campio', text: 'Che bella statua! Il fondatore di Puianello. Guarda come sorride, sembra davvero felice.' },
+      { speaker: 'Campio', text: 'Che bella statua! Il fondatore di Puianello, al centro della piazza. Guarda come sorride, sembra davvero felice.' },
       { speaker: 'Campio', text: 'Mi piace pensare che questa città sia stata costruita con tanto amore.' }
     ]
   },
   {
-    r: 28, c: 28,
+    r: 52, c: 91,
+    name: 'Fontana della Piazza',
+    dialogue: [
+      { speaker: 'Campio', text: 'La fontana della Piazza della Concordia zampilla allegra e rinfresca tutta la piazza.' },
+      { speaker: 'Campio', text: 'Le monete sul fondo sono i desideri dei visitatori. Che bellezza!' }
+    ]
+  },
+  {
+    r: 57, c: 99,
     name: 'Pozzo dei Desideri',
     dialogue: [
       { speaker: 'Campio', text: 'Un pozzo! L\'acqua brilla al sole, è così limpida e fresca.' },
@@ -790,7 +912,7 @@ const interactions = [
     ]
   },
   {
-    r: 22, c: 26,
+    r: 57, c: 81,
     name: 'Cartello della Piazza',
     dialogue: [
       { speaker: 'Campio', text: '"Piazza della Concordia"! Le lettere sono un po\' sbiadite, ma si leggono ancora.' },
@@ -798,15 +920,23 @@ const interactions = [
     ]
   },
   {
-    r: 20, c: 30,
-    name: 'Cartello della Strada',
+    r: 31, c: 60,
+    name: 'Cartello di Via del Sole',
     dialogue: [
       { speaker: 'Campio', text: '"Via del Sole"! Questa gente aveva un senso dell\'umorismo perfetto.' },
       { speaker: 'Campio', text: 'Mi immagino le strade piene di gente che cammina sotto il sole, chiacchiere e risate.' }
     ]
   },
   {
-    r: 18, c: 42,
+    r: 37, c: 92,
+    name: 'Municipio di Puianello',
+    dialogue: [
+      { speaker: 'Campio', text: 'Il Municipio! Nell\'atrio c\'è una bacheca piena di avvisi: mercato il giovedì, festa del paese a giugno...' },
+      { speaker: 'Campio', text: 'Uno di questi manifesti dice: "Nuovi orari dell\'ambulatorio del Centro Circoncisione". Utile saperlo!' }
+    ]
+  },
+  {
+    r: 38, c: 67,
     name: 'Altare della Chiesa',
     dialogue: [
       { speaker: 'Campio', text: 'La chiesa è bellissima anche vuota. La luce che entra dalle finestre è magica.' },
@@ -814,23 +944,66 @@ const interactions = [
     ]
   },
   {
-    r: CENTER_BLD.r + 2, c: CENTER_BLD.c + Math.floor(CENTER_BLD.w / 2),
-    name: 'Centro Circoncisione',
+    r: 85, c: 134,
+    name: 'Reception del Centro Circoncisione',
     dialogue: [
-      { speaker: 'Campio', text: '"Centro Circoncisione"! Ecco l\'edificio di cui parlava tutta Puianello. Pareti bianche, luci azzurre e un ingresso speciale.' },
-      { speaker: 'Campio', text: 'Sul bancone c\'è un cartello: "Prenotare con largo anticipo". Qui le tradizioni del paese si tramandano da generazioni.' }
+      { speaker: 'Campio', text: 'Alla reception c\'è un bancone bianco con un computer e un campanello. La cartella dice: "Centro Circoncisione — Studio ambulatoriale".' },
+      { speaker: 'Campio', text: 'Sul vetro è attaccato un avviso: "Si riceve solo su prenotazione. Presentare tessera sanitaria e documento d\'identità."' },
+      { speaker: 'Campio', text: 'Dietro il bancone c\'è un\'addetta in camice azzurro. Mi fa cenno di accomodarmi in sala d\'attesa.' }
     ]
   },
   {
-    r: CENTER_BLD.r + CENTER_BLD.h, c: CENTER_BLD.c + Math.floor(CENTER_BLD.w / 2) - 2,
+    r: 86, c: 126,
+    name: 'Sala d\'Attesa',
+    dialogue: [
+      { speaker: 'Campio', text: 'La sala d\'attesa ha file di sedie blu e un tavolino con vecchie riviste. C\'è anche il distributore dell\'acqua.' },
+      { speaker: 'Campio', text: 'Sul muro c\'è un cartello: "Attendere il proprio turno. Tempo di attesa stimato: 10 minuti".' }
+    ]
+  },
+  {
+    r: 81, c: 142,
+    name: 'Ambulatorio',
+    dialogue: [
+      { speaker: 'Campio', text: 'L\'ambulatorio è ordinatissimo: scrivania, sedia per il paziente e armadietti con boccette e garze.' },
+      { speaker: 'Campio', text: 'Il medico in camice bianco sta preparando gli strumenti. Sul tavolo c\'è una cartella clinica con scritto: "Visita di controllo".' },
+      { speaker: 'Campio', text: 'Meglio non toccare nulla: qui lavorano con precisione!' }
+    ]
+  },
+  {
+    r: 89, c: 142,
+    name: 'Sala Operatoria',
+    dialogue: [
+      { speaker: 'Campio', text: 'La sala operatoria brilla di luce azzurra. Sul lettino c\'è un telo sterile piegato con cura.' },
+      { speaker: 'Campio', text: 'Sul muro c\'è un poster: "Intervento rapido, degenza breve. Torni a casa lo stesso giorno."' },
+      { speaker: 'Campio', text: 'Sul carrello ci sono guanti, disinfettante e una croce azzurra. Tutto pronto per il prossimo paziente.' }
+    ]
+  },
+  {
+    r: 95, c: 131,
     name: 'Insegna del Centro Circoncisione',
     dialogue: [
-      { speaker: 'Campio', text: 'Sull\'insegna c\'è scritto "Centro Circoncisione", con una croce azzurra. È il ritrovo più famoso del quartiere sud-est.' },
-      { speaker: 'Campio', text: 'La porta è aperta: posso entrare e dare un\'occhiata.' }
+      { speaker: 'Campio', text: 'Sull\'insegna c\'è scritto "Centro Circoncisione", con una croce azzurra. È un vero ambulatorio specializzato.' },
+      { speaker: 'Campio', text: 'Davanti c\'è il parcheggio per i pazienti e la porta scorrevole è aperta: si può entrare.' }
     ]
   },
   {
-    r: 39, c: 48,
+    r: 82, c: 56,
+    name: 'Scuola Elementare',
+    dialogue: [
+      { speaker: 'Campio', text: 'La Scuola Elementare di Puianello! Le aule sono vuote, oggi non ci sono lezioni.' },
+      { speaker: 'Campio', text: 'Su una lavagna c\'è scritto: "I bambini del paese ringraziano il Centro Circoncisione per le visite di controllo."' }
+    ]
+  },
+  {
+    r: 69, c: 88,
+    name: 'Sport Cafè',
+    dialogue: [
+      { speaker: 'Campio', text: 'Lo Sport Cafè profuma di caffè e brioche appena sfornate. Che voglia!' },
+      { speaker: 'Campio', text: 'Sul bancone c\'è un cartello: "Pausa caffè? Il Centro Circoncisione è a due passi, in Via del Centro."' }
+    ]
+  },
+  {
+    r: 71, c: 150,
     name: 'Giardino dei Fiori',
     dialogue: [
       { speaker: 'Campio', text: 'Il Giardino dei Fiori di Puianello! Ogni aiuola ha un colore diverso: rosa, rosso e giallo.' },
@@ -838,19 +1011,19 @@ const interactions = [
     ]
   },
   {
-    r: 39, c: 75,
+    r: 59, c: 192,
     name: 'Parco del Sole',
     dialogue: [
-      { speaker: 'Campio', text: 'Il Parco del Sole! Un viale di ghiaia, panchine e tanti alberi per riposare all\'ombra.' },
+      { speaker: 'Campio', text: 'Il Parco del Sole! Vialetti di ghiaia, un laghetto, panchine e tanti alberi per riposare all\'ombra.' },
       { speaker: 'Campio', text: 'Da qui si vede tutto il quartiere est di Puianello. Che posto tranquillo!' }
     ]
   },
   {
-    r: 54, c: 6,
+    r: 75, c: 11,
     name: 'Lungofiume',
     dialogue: [
       { speaker: 'Campio', text: 'Il fiume scorre lungo tutto il paese. L\'acqua è limpida e il sentiero corre proprio sulla riva.' },
-      { speaker: 'Campio', text: 'Due ponti lo attraversano: uno in centro e uno vicino al viale sud.' }
+      { speaker: 'Campio', text: 'Quattro ponti lo attraversano, uno per ogni strada principale.' }
     ]
   },
   {
@@ -886,19 +1059,23 @@ const COLORS = {
   [T.FLOWER_RED]: '#f44336', [T.FLOWER_YELLOW]: '#ffeb3b', [T.BUSH]: '#388e3c',
   [T.CENTER_WALL]: '#eceff1', [T.CENTER_FLOOR]: '#e0f7fa', [T.CENTER_DOOR]: '#1e88e5',
   [T.PATH]: '#e6dcc9',
+  [T.SIDEWALK]: '#cfc9bd', [T.CROSSWALK]: '#ffffff', [T.PARKING]: '#6f747a', [T.PLAZA]: '#d9cdb4',
+  [T.HEDGE]: '#2e7d32', [T.FOUNTAIN]: '#4fc3f7', [T.CAR]: '#6f747a', [T.DESK]: '#ffffff',
+  [T.CHAIR]: '#64b5f6', [T.BED]: '#bbdefb', [T.CABINET]: '#ffffff', [T.MEDCROSS]: '#e0f7fa',
 };
 
 function isWalkable(t) {
   return t === T.FLOOR || t === T.ROAD || t === T.RUBBLE || t === T.DOOR ||
          t === T.INTERACT || t === T.BRIDGE || t === T.DEBRIS || t === T.SIGN ||
          t === T.CHURCH_DOOR || t === T.GRASS || t === T.CENTER_FLOOR || t === T.CENTER_DOOR ||
-         t === T.PATH;
+         t === T.PATH || t === T.SIDEWALK || t === T.CROSSWALK || t === T.PARKING ||
+         t === T.PLAZA || t === T.MEDCROSS;
 }
 
 // ---- Player (tall and slim) ----
 const player = {
-  x: 30 * TILE + TILE / 2,
-  y: 25 * TILE + TILE + TILE / 2,
+  x: 90 * TILE + TILE / 2,
+  y: 57 * TILE + TILE / 2,
   w: 12,
   h: 24,
   dir: 0,
@@ -912,19 +1089,295 @@ const player = {
 
 const camera = { x: 0, y: 0 };
 
+// ---- Pistola: spara ai compagni ----
+const GUN_COOLDOWN = 22;      // pausa tra due colpi (frame)
+const GUN_RANGE = 380;        // gittata massima del proiettile (pixel)
+const GUN_HIT_RADIUS = 20;    // distanza entro cui un compagno viene colpito
+const GUN_SPEED = 14;         // velocità del proiettile (pixel per frame)
+const bullets = [];           // proiettili visibili
+const hitEffects = [];        // effetto "COLPITO!"
+let shootCooldown = 0;
+let muzzleFlash = 0;
+let downTimer = 0;            // frame in cui siamo a terra dopo un colpo
+let hitFlash = 0;             // lampo rosso sullo schermo quando siamo colpiti
+let myHits = 0;               // colpi a segno della partita
+let hitNoticeTimer = null;
+
+function dirVector(dir) {
+  if (dir === 0) return { x: 0, y: 1 };
+  if (dir === 1) return { x: -1, y: 0 };
+  if (dir === 2) return { x: 0, y: -1 };
+  return { x: 1, y: 0 };
+}
+
+function updateGunHud() {
+  const el = document.getElementById('gun-hud-count');
+  if (el) el.textContent = String(myHits);
+}
+
+function showHitNotice(text) {
+  const el = document.getElementById('hit-notice');
+  if (!el) return;
+  el.textContent = text;
+  el.style.display = 'block';
+  if (hitNoticeTimer) clearTimeout(hitNoticeTimer);
+  hitNoticeTimer = setTimeout(() => { el.style.display = 'none'; hitNoticeTimer = null; }, 1600);
+}
+
+function addHitEffect(x, y, text) {
+  hitEffects.push({ x, y, age: 0, text: text || '' });
+}
+
+function shoot() {
+  if (!gameStarted || paused || dialogueActive || downTimer > 0 || shootCooldown > 0) return;
+  shootCooldown = GUN_COOLDOWN;
+  muzzleFlash = 6;
+  const v = dirVector(player.dir);
+  bullets.push({
+    x: player.x + v.x * 16, y: player.y + v.y * 16 - 4,
+    dx: v.x, dy: v.y, dist: 0, maxDist: GUN_RANGE, owner: myId || 'me', ghost: false,
+  });
+}
+
+function sendShot(targetId) {
+  if (netMode !== 'online' || !joinedRoom || !mqtt || !roomCode || !myId) return;
+  try {
+    mqtt.publish(topicFor(roomCode), JSON.stringify({
+      t: 'shot', id: myId, c: myCharId, target: targetId, d: player.dir,
+      x: Math.round(player.x * 10) / 10, y: Math.round(player.y * 10) / 10,
+    }));
+  } catch (e) {}
+}
+
+// Un altro giocatore ha sparato: se il bersaglio siamo noi, cadiamo a terra.
+function onShotReceived(msg) {
+  if (!joinedRoom || netMode !== 'online' || !gameStarted) return;
+  const shooterName = (CHARACTERS[msg.c] && CHARACTERS[msg.c].name) || 'Un compagno';
+  if (msg.target === myId) {
+    if (downTimer > 0) return;
+    downTimer = 60;
+    hitFlash = 30;
+    showHitNotice('Ti ha sparato ' + shooterName + '!');
+    return;
+  }
+  const rp = remotePlayers.get(msg.target);
+  if (rp) rp.down = 60;
+  // Gli altri vedono il proiettile partire nella stessa direzione.
+  const v = dirVector([0, 1, 2, 3].includes(msg.d) ? msg.d : 0);
+  bullets.push({
+    x: (Number(msg.x) || 0) + v.x * 16, y: (Number(msg.y) || 0) + v.y * 16 - 4,
+    dx: v.x, dy: v.y, dist: 0, maxDist: GUN_RANGE, owner: null, ghost: true,
+  });
+}
+
+function updateGun() {
+  if (shootCooldown > 0) shootCooldown--;
+  if (muzzleFlash > 0) muzzleFlash--;
+  if (hitFlash > 0) hitFlash--;
+  if (downTimer > 0) downTimer--;
+  remotePlayers.forEach(p => { if (p.down > 0) p.down--; });
+
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.x += b.dx * GUN_SPEED;
+    b.y += b.dy * GUN_SPEED;
+    b.dist += GUN_SPEED;
+    if (b.dist >= b.maxDist) { bullets.splice(i, 1); continue; }
+    if (b.ghost) continue;
+
+    // Muri e ostacoli fermano il proiettile.
+    const br = Math.floor(b.y / TILE), bc = Math.floor(b.x / TILE);
+    if (br < 0 || br >= MAP_ROWS || bc < 0 || bc >= MAP_COLS) { bullets.splice(i, 1); continue; }
+    if (!isWalkable(gameMap[br][bc])) {
+      addHitEffect(b.x, b.y, '');
+      bullets.splice(i, 1);
+      continue;
+    }
+
+    let hit = false;
+    remotePlayers.forEach(rp => {
+      if (hit || rp.id === b.owner) return;
+      if (Math.hypot(rp.x - b.x, rp.y - b.y) <= GUN_HIT_RADIUS) {
+        hit = true;
+        rp.down = 60;
+        addHitEffect(rp.x, rp.y - 6, 'COLPITO!');
+        if (netMode === 'online') sendShot(rp.id);
+        if (b.owner === myId) { myHits++; updateGunHud(); }
+      }
+    });
+    // Anche gli NPC senza nome possono essere colpiti.
+    if (!hit) {
+      for (const n of npcs) {
+        if (n.down > 0) continue;
+        if (Math.hypot(n.x - b.x, n.y - b.y) <= GUN_HIT_RADIUS) {
+          n.down = 90;
+          n.fleeTimer = 0;
+          n.moving = false;
+          addHitEffect(n.x, n.y - 6, 'COLPITO!');
+          if (b.owner === myId) { myHits++; updateGunHud(); }
+          hit = true;
+          break;
+        }
+      }
+    }
+    // Missione 2: il testimone dello Sport Cafè. Un colpo vicino lo spaventa, un colpo a segno fa fallire la missione.
+    if (!hit && storyMode && gameStarted && witness.active && !witness.gone && witness.down <= 0 &&
+        (story.phase === 'm2_find' || story.phase === 'm2_scare')) {
+      const wd = Math.hypot(witness.x - b.x, witness.y - b.y);
+      if (wd <= GUN_HIT_RADIUS) {
+        hit = true;
+        witness.down = 90;
+        witness.fleeTimer = 0;
+        witness.moving = false;
+        addHitEffect(witness.x, witness.y - 6, 'COLPITO!');
+        if (b.owner === myId) { myHits++; updateGunHud(); }
+        storyWitnessHit();
+      } else if (b.owner === myId && !b.witnessScared && wd <= 64) {
+        b.witnessScared = true;
+        storyWitnessScare();
+      }
+    }
+    if (hit) bullets.splice(i, 1);
+  }
+
+  for (let i = hitEffects.length - 1; i >= 0; i--) {
+    hitEffects[i].age++;
+    if (hitEffects[i].age > 36) hitEffects.splice(i, 1);
+  }
+}
+
+// ---- NPC senza nome: passanti, addetti e pazienti dell'ambulatorio ----
+const NPC_SPAWNS = [
+  // Piazza della Concordia
+  { r: 55, c: 84, shirt: '#e57373', pants: '#37474f', hair: '#5d4037', radius: 6 },
+  { r: 53, c: 96, shirt: '#81c784', pants: '#455a64', hair: '#3e2723', radius: 6 },
+  { r: 49, c: 98, shirt: '#ffb74d', pants: '#5d4037', hair: '#212121', radius: 6 },
+  { r: 59, c: 86, shirt: '#64b5f6', pants: '#37474f', hair: '#f6d365', gender: 'female', radius: 6 },
+  { r: 46, c: 95, shirt: '#ba68c8', pants: '#455a64', hair: '#3e2723', radius: 5 },
+  // Corso e marciapiedi
+  { r: 64, c: 90, shirt: '#4db6ac', pants: '#455a64', hair: '#5d4037', radius: 6 },
+  { r: 64, c: 118, shirt: '#f06292', pants: '#37474f', hair: '#212121', gender: 'female', radius: 6 },
+  { r: 64, c: 132, shirt: '#9575cd', pants: '#455a64', hair: '#5d4037', radius: 6 },
+  // Sagrato della chiesa
+  { r: 55, c: 66, shirt: '#a1887f', pants: '#37474f', hair: '#3e2723', radius: 5 },
+  { r: 58, c: 72, shirt: '#7986cb', pants: '#455a64', hair: '#5d4037', radius: 5 },
+  // Parco del Sole
+  { r: 46, c: 180, shirt: '#4dd0e1', pants: '#5d4037', hair: '#3e2723', radius: 7 },
+  { r: 46, c: 194, shirt: '#ffd54f', pants: '#37474f', hair: '#212121', radius: 7 },
+  { r: 52, c: 174, shirt: '#e57373', pants: '#455a64', hair: '#5d4037', radius: 6 },
+  // Giardino dei Fiori e Via Roma
+  { r: 71, c: 160, shirt: '#81c784', pants: '#37474f', hair: '#3e2723', gender: 'female', radius: 4 },
+  { r: 70, c: 103, shirt: '#90a4ae', pants: '#37474f', hair: '#212121', radius: 6 },
+  // Centro Circoncisione: addetta alla reception, medico e paziente (tutti senza nome)
+  { r: 84, c: 134, shirt: '#b3e5fc', pants: '#455a64', hair: '#3e2723', gender: 'female', radius: 0, coat: true },
+  { r: 84, c: 142, shirt: '#f5f5f5', pants: '#cfd8dc', hair: '#212121', radius: 2, coat: true },
+  { r: 89, c: 127, shirt: '#ff8a65', pants: '#37474f', hair: '#5d4037', radius: 1 },
+];
+const npcs = [];
+
+function initNpcs() {
+  npcs.length = 0;
+  NPC_SPAWNS.forEach((s, i) => {
+    npcs.push({
+      x: s.c * TILE + TILE / 2,
+      y: s.r * TILE + TILE / 2,
+      dir: 0, moving: false, down: 0, fleeTimer: 0,
+      radius: s.radius, homeR: s.r, homeC: s.c,
+      targetX: 0, targetY: 0, idle: 20 + Math.floor(Math.random() * 120),
+      seed: i * 1.7,
+      look: {
+        id: 'npc' + i, name: '', shirt: s.shirt, pants: s.pants, hair: s.hair,
+        skin: s.skin || '#ffcc80', shoes: s.coat ? '#eceff1' : '#37474f',
+        gender: s.gender || 'male', chubby: !!s.chubby,
+      },
+    });
+  });
+}
+
+// I NPC camminano vicino al loro punto di partenza, si fermano ogni tanto
+// e, dopo un colpo, si rialzano e scappano per un po'.
+function updateNpcs() {
+  for (const n of npcs) {
+    if (n.down > 0) {
+      n.down--;
+      if (n.down === 0) { n.fleeTimer = 180; n.idle = 0; n.moving = false; }
+      continue;
+    }
+    if (n.fleeTimer > 0) n.fleeTimer--;
+    const pdx = player.x - n.x, pdy = player.y - n.y;
+    const pdist = Math.hypot(pdx, pdy);
+    if (n.radius <= 0) {
+      // Addetti fermi: guardano il giocatore quando è vicino.
+      if (pdist < TILE * 3.5) {
+        if (Math.abs(pdx) > Math.abs(pdy)) n.dir = pdx > 0 ? 3 : 1;
+        else n.dir = pdy > 0 ? 0 : 2;
+      }
+      continue;
+    }
+    if (!n.moving) {
+      if (pdist < TILE * 2.5) {
+        if (Math.abs(pdx) > Math.abs(pdy)) n.dir = pdx > 0 ? 3 : 1;
+        else n.dir = pdy > 0 ? 0 : 2;
+      }
+      n.idle--;
+      if (n.idle > 0) continue;
+      for (let tries = 0; tries < 8; tries++) {
+        const tr = n.homeR + Math.round((Math.random() * 2 - 1) * n.radius);
+        const tc = n.homeC + Math.round((Math.random() * 2 - 1) * n.radius);
+        if (tr < 1 || tr >= MAP_ROWS - 1 || tc < 1 || tc >= MAP_COLS - 1) continue;
+        if (!isWalkable(gameMap[tr][tc])) continue;
+        n.targetX = tc * TILE + TILE / 2;
+        n.targetY = tr * TILE + TILE / 2;
+        n.moving = true;
+        break;
+      }
+      if (!n.moving) { n.idle = 60; continue; }
+    }
+    const dx = n.targetX - n.x, dy = n.targetY - n.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 4) { n.moving = false; n.idle = 60 + Math.floor(Math.random() * 180); continue; }
+    const speed = n.fleeTimer > 0 ? 2.2 : 1.0;
+    const nx = n.x + (dx / dist) * speed, ny = n.y + (dy / dist) * speed;
+    let movedAny = false;
+    const nrX = Math.floor(ny / TILE), ncX = Math.floor(nx / TILE);
+    if (nrX >= 0 && nrX < MAP_ROWS && ncX >= 0 && ncX < MAP_COLS && isWalkable(gameMap[nrX][ncX])) { n.x = nx; movedAny = true; }
+    const nrY = Math.floor(ny / TILE), ncY = Math.floor(n.x / TILE);
+    if (nrY >= 0 && nrY < MAP_ROWS && ncY >= 0 && ncY < MAP_COLS && isWalkable(gameMap[nrY][ncY])) { n.y = ny; movedAny = true; }
+    if (Math.abs(dx) > Math.abs(dy)) n.dir = dx > 0 ? 3 : 1;
+    else n.dir = dy > 0 ? 0 : 2;
+    if (!movedAny) { n.moving = false; n.idle = 40; }
+  }
+}
+
+function drawNpcs() {
+  npcs.forEach(n => {
+    const sx = n.x - camera.x;
+    const sy = n.y - camera.y;
+    if (sx < -40 || sx > canvas.width + 40 || sy < -50 || sy > canvas.height + 50) return;
+    if (n.down > 0) {
+      ctx.save();
+      ctx.translate(sx, sy + 10);
+      ctx.rotate(Math.PI / 2);
+      drawCharacter(ctx, 0, 0, n.look, n.dir, false, time, false, false, false);
+      ctx.restore();
+    } else {
+      drawCharacter(ctx, sx, sy, n.look, n.dir, n.moving, time + n.seed, false, n.fleeTimer > 0, false);
+    }
+  });
+}
+
 // ---- Input ----
 const keys = {};
 window.addEventListener('keydown', e => {
   keys[e.key.toLowerCase()] = true;
   keys[e.code] = true;
   if (e.target && e.target.tagName === 'INPUT') return;
-  if (e.key === 'Enter' && !paused) {
-    handleInteract();
-    handleDialogueAdvance();
+  if ((e.key === 'Enter' || e.key === 'e' || e.key === 'E') && !paused) {
+    pressInteract();
   }
-  if ((e.key === 'e' || e.key === 'E') && !paused) {
-    handleInteract();
-    handleDialogueAdvance();
+  if ((e.key === 'f' || e.key === 'F' || e.code === 'Space') && !paused) {
+    if (e.code === 'Space') e.preventDefault();
+    shoot();
   }
   if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && gameStarted) {
     togglePause();
@@ -949,7 +1402,7 @@ let joyPointerId = null;
 
 // ---- Particles: pollen, petals, butterflies, sun rays ----
 const petals = [];
-for (let i = 0; i < (IS_TOUCH ? 18 : 30); i++) {
+for (let i = 0; i < (IS_TOUCH ? 32 : 60); i++) {
   petals.push({
     x: Math.random() * MAP_COLS * TILE,
     y: Math.random() * MAP_ROWS * TILE,
@@ -964,7 +1417,7 @@ for (let i = 0; i < (IS_TOUCH ? 18 : 30); i++) {
 }
 
 const butterflies = [];
-for (let i = 0; i < (IS_TOUCH ? 4 : 6); i++) {
+for (let i = 0; i < (IS_TOUCH ? 6 : 10); i++) {
   butterflies.push({
     x: Math.random() * MAP_COLS * TILE,
     y: Math.random() * MAP_ROWS * TILE,
@@ -978,7 +1431,7 @@ for (let i = 0; i < (IS_TOUCH ? 4 : 6); i++) {
 }
 
 const dustParticles = [];
-for (let i = 0; i < (IS_TOUCH ? 14 : 24); i++) {
+for (let i = 0; i < (IS_TOUCH ? 20 : 36); i++) {
   dustParticles.push({
     x: Math.random() * MAP_COLS * TILE,
     y: Math.random() * MAP_ROWS * TILE,
@@ -988,6 +1441,366 @@ for (let i = 0; i < (IS_TOUCH ? 14 : 24); i++) {
     opacity: 0.15 + Math.random() * 0.25,
     life: Math.random() * 200,
   });
+}
+
+// ============================================================
+//  MODALITÀ STORIA (stile GTA)
+//  Missione 1 — "Roba Fredda": recupera le siringhe dal Grinch
+//  e portale alla reception del Centro Circoncisione.
+// ============================================================
+let storyMode = false;
+let pendingStart = null; // 'create' (nuovo mondo online) | 'solo' (solitaria)
+const STORY_GRINCH = { r: 144, c: 202 };
+const STORY_CLINIC = { r: 85, c: 134 };
+const STORY_WITNESS_HOME = { r: 74, c: 88 }; // davanti allo Sport Cafè
+const STORY_REWARD = 500;
+const STORY_REWARD_2 = 300;
+const story = { phase: 'none', hasSyringes: false, cash: 0, scareCount: 0 };
+let storyHudKey = '';
+let missionBannerTimer = null;
+
+// Il testimone della Missione 2: un passante davanti allo Sport Cafè.
+const witness = {
+  active: false, gone: false, down: 0, fleeTimer: 0,
+  x: STORY_WITNESS_HOME.c * TILE + TILE / 2, y: STORY_WITNESS_HOME.r * TILE + TILE / 2,
+  dir: 0, homeR: STORY_WITNESS_HOME.r, homeC: STORY_WITNESS_HOME.c,
+  moving: false, targetX: 0, targetY: 0, idle: 60, seed: 2.1,
+  look: { id: 'witness', name: '', shirt: '#fdd835', pants: '#37474f', hair: '#5d4037', skin: '#ffcc80', shoes: '#37474f', gender: 'male', chubby: false },
+};
+
+function storyName() {
+  return myCharId && CHARACTERS[myCharId] ? CHARACTERS[myCharId].name : 'Campio';
+}
+
+function storyTarget() {
+  if (!storyMode) return null;
+  if (story.phase === 'go_grinch') return STORY_GRINCH;
+  if (story.phase === 'go_clinic') return STORY_CLINIC;
+  if (story.phase === 'm2_find') return STORY_WITNESS_HOME;
+  if (story.phase === 'm2_scare' && witness.active && !witness.gone) {
+    return { r: Math.floor(witness.y / TILE), c: Math.floor(witness.x / TILE) };
+  }
+  if (story.phase === 'm2_return') return STORY_CLINIC;
+  return null;
+}
+
+function resetStory() {
+  story.phase = storyMode ? 'go_grinch' : 'none';
+  story.hasSyringes = false;
+  story.cash = 0;
+  story.scareCount = 0;
+  storyHudKey = '';
+  resetWitness();
+  if (storyMode) player.inventory = [];
+  updateStoryHud();
+}
+
+function storyIntroLines() {
+  return [
+    { speaker: 'TELEFONO', text: 'Pronto? ' + storyName() + '. Ascolta e non fare domande.' },
+    { speaker: 'TELEFONO', text: 'Al Centro Circoncisione sono rimasti senza siringhe. Il Grinch ne tiene una scatola a casa sua, in fondo al paese a sud-est.' },
+    { speaker: 'TELEFONO', text: 'Vai da lui, prendi le siringhe e portale alla reception del Centro. Senza storie. Se ti fermano, non ci conosciamo.' },
+    { speaker: '', text: 'MISSIONE 1 — ROBA FREDDA: vai dal Grinch e recupera le siringhe. Segui il segnale giallo.' },
+  ];
+}
+
+function storyGrinchLines() {
+  return [
+    { speaker: 'GRINCH', text: 'Chi ti manda? ... Lascia perdere, lo so già. Cerchi la roba del Centro.' },
+    { speaker: 'GRINCH', text: 'Tieni. Le siringhe sono qui. Contale pure: sono tutte. Se ne sparisce una, i conti li faccio con te.' },
+    { speaker: 'GRINCH', text: 'E adesso fuori dai piedi. Portale alla reception e non farti seguire.' },
+    { speaker: '', text: 'SIRINGHE RICEVUTE: portale alla reception del Centro Circoncisione.' },
+  ];
+}
+
+function storyDeliveryLines() {
+  return [
+    { speaker: 'RECEPTION', text: 'Le ha portate il Grinch? Bene. Passa la scatola e non guardare oltre quella porta.' },
+    { speaker: 'RECEPTION', text: 'Il dottore dice che va bene. Ecco la tua parte: 500 euro. Contanti, niente scontrino.' },
+    { speaker: 'RECEPTION', text: 'Ora sparisci. Se ti serve altro lavoro, sai dove trovarci.' },
+    { speaker: '', text: 'MISSIONE COMPIUTA — ROBA FREDDA. Il telefono sta squillando...' },
+  ];
+}
+
+// ---- Missione 2: "Il Testimone" ----
+function mission2IntroLines() {
+  return [
+    { speaker: 'GRINCH', text: 'Bel lavoro con le siringhe. Però adesso c’è un problema.' },
+    { speaker: 'GRINCH', text: 'Un tizio allo Sport Cafè ha visto tutto. Non è un tipo pericoloso, ma parla troppo.' },
+    { speaker: 'GRINCH', text: 'Non ucciderlo: mi serve solo che stia zitto. Spara due colpi vicino a lui, senza colpirlo. Scapperà e non tornerà.' },
+    { speaker: '', text: 'MISSIONE 2 — IL TESTIMONE: vai allo Sport Cafè e spaventa il testimone. Segui il segnale giallo.' },
+  ];
+}
+
+function witnessTalkLines() {
+  return [
+    { speaker: 'TESTIMONE', text: 'Ehi... tu sei quello che è stato al Centro Circoncisione, vero? Io non ho visto niente, giuro.' },
+    { speaker: 'TESTIMONE', text: 'Non dirmi niente, non voglio sapere niente. Sono solo passato per un caffè.' },
+    { speaker: '', text: 'Fagli capire che deve stare zitto: sparagli vicino, senza colpirlo. Due colpi e scapperà.' },
+  ];
+}
+
+function mission2DoneLines() {
+  return [
+    { speaker: 'GRINCH', text: 'Il testimone è scappato e non aprirà bocca. Hai fatto un buon lavoro.' },
+    { speaker: 'GRINCH', text: 'Ecco i tuoi 300 euro. Contali e sparisci. Per ora abbiamo finito.' },
+    { speaker: '', text: 'MISSIONE COMPIUTA — IL TESTIMONE. Prossimamente: nuove missioni.' },
+  ];
+}
+
+function resetWitness() {
+  witness.active = false;
+  witness.gone = false;
+  witness.down = 0;
+  witness.fleeTimer = 0;
+  witness.moving = false;
+  witness.idle = 60;
+  witness.dir = 0;
+  witness.x = STORY_WITNESS_HOME.c * TILE + TILE / 2;
+  witness.y = STORY_WITNESS_HOME.r * TILE + TILE / 2;
+}
+
+function spawnWitness() {
+  resetWitness();
+  witness.active = true;
+}
+
+function startMission2() {
+  story.phase = 'm2_find';
+  story.scareCount = 0;
+  storyHudKey = '';
+  spawnWitness();
+  updateStoryHud();
+  showMissionBanner('MISSIONE 2', 'IL TESTIMONE', 'Vai allo Sport Cafè e trova il testimone');
+  showDialogue(mission2IntroLines());
+}
+
+// Un colpo passato vicino al testimone lo spaventa (senza colpirlo).
+function storyWitnessScare() {
+  if (!(story.phase === 'm2_find' || story.phase === 'm2_scare')) return;
+  // Anche senza avergli parlato, il primo colpo vicino lo mette in allerta.
+  if (story.phase === 'm2_find') story.phase = 'm2_scare';
+  story.scareCount++;
+  storyHudKey = '';
+  if (story.scareCount >= 2) {
+    story.phase = 'm2_return';
+    witness.fleeTimer = 150;
+    witness.moving = false;
+    updateStoryHud();
+    addHitEffect(witness.x, witness.y - 34, 'SCAPPA!');
+    showMissionBanner('OBIETTIVO AGGIORNATO', 'TORNA AL CENTRO', 'Reception del Centro Circoncisione');
+    showDialogue([{ speaker: 'TESTIMONE', text: 'No no no! Non ho visto niente, non so niente! Me ne vado, me ne vado!' }]);
+  } else {
+    updateStoryHud();
+    addHitEffect(witness.x, witness.y - 34, 'SPAVENTATO');
+    showMissionBanner('IL TESTIMONE', 'SPARAGLI VICINO', 'Ancora un colpo e scapperà');
+  }
+}
+
+// Colpo a segno sul testimone: la missione fallisce e si ricomincia dallo Sport Cafè.
+function storyWitnessHit() {
+  story.scareCount = 0;
+  story.phase = 'm2_find';
+  storyHudKey = '';
+  updateStoryHud();
+  showMissionBanner('MISSIONE FALLITA', 'IL TESTIMONE', 'Lo hai colpito. Non dovevi.');
+  showDialogue([
+    { speaker: 'GRINCH', text: 'Ma che fai?! Ti avevo detto di NON colpirlo!' },
+    { speaker: 'GRINCH', text: 'È caduto, ma è ancora vivo. Quando si riprende sarà di nuovo allo Sport Cafè. Torna lì e spaventalo come si deve: due colpi vicino, senza prenderlo.' },
+  ]);
+}
+
+function updateWitness() {
+  if (!storyMode || !witness.active || witness.gone) return;
+  if (witness.down > 0) {
+    witness.down--;
+    if (witness.down === 0) {
+      witness.x = STORY_WITNESS_HOME.c * TILE + TILE / 2;
+      witness.y = STORY_WITNESS_HOME.r * TILE + TILE / 2;
+      witness.moving = false;
+      witness.idle = 60;
+      witness.dir = 0;
+    }
+    return;
+  }
+  if (witness.fleeTimer > 0) {
+    // Scappa via dal giocatore e sparisce.
+    witness.fleeTimer--;
+    if (witness.fleeTimer === 0) { witness.gone = true; witness.active = false; return; }
+    const dx = witness.x - player.x, dy = witness.y - player.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const nx = witness.x + (dx / d) * 2.4, ny = witness.y + (dy / d) * 2.4;
+    const canGo = (tx, ty) => {
+      const r = Math.floor(ty / TILE), c = Math.floor(tx / TILE);
+      return r > 0 && r < MAP_ROWS - 1 && c > 0 && c < MAP_COLS - 1 && isWalkable(gameMap[r][c]);
+    };
+    if (canGo(nx, ny)) { witness.x = nx; witness.y = ny; }
+    else if (canGo(nx, witness.y)) { witness.x = nx; }
+    else if (canGo(witness.x, ny)) { witness.y = ny; }
+    witness.moving = true;
+    witness.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 1) : (dy > 0 ? 0 : 2);
+    return;
+  }
+  // Gironzola davanti allo Sport Cafè e guarda il giocatore quando è vicino.
+  const pdx = player.x - witness.x, pdy = player.y - witness.y;
+  if (Math.hypot(pdx, pdy) < TILE * 2.5) {
+    witness.dir = Math.abs(pdx) > Math.abs(pdy) ? (pdx > 0 ? 3 : 1) : (pdy > 0 ? 0 : 2);
+  }
+  if (!witness.moving) {
+    witness.idle--;
+    if (witness.idle > 0) return;
+    for (let tries = 0; tries < 8; tries++) {
+      const tr = witness.homeR + Math.round((Math.random() * 2 - 1) * 2);
+      const tc = witness.homeC + Math.round((Math.random() * 2 - 1) * 2);
+      if (tr < 1 || tr >= MAP_ROWS - 1 || tc < 1 || tc >= MAP_COLS - 1) continue;
+      if (!isWalkable(gameMap[tr][tc])) continue;
+      witness.targetX = tc * TILE + TILE / 2;
+      witness.targetY = tr * TILE + TILE / 2;
+      witness.moving = true;
+      break;
+    }
+    if (!witness.moving) { witness.idle = 60; return; }
+  }
+  const wx = witness.targetX - witness.x, wy = witness.targetY - witness.y;
+  const wdist = Math.hypot(wx, wy);
+  if (wdist < 4) { witness.moving = false; witness.idle = 90 + Math.floor(Math.random() * 150); return; }
+  const nx = witness.x + (wx / wdist) * 0.7, ny = witness.y + (wy / wdist) * 0.7;
+  const nr = Math.floor(ny / TILE), nc = Math.floor(nx / TILE);
+  if (nr >= 0 && nr < MAP_ROWS && nc >= 0 && nc < MAP_COLS && isWalkable(gameMap[nr][nc])) { witness.x = nx; witness.y = ny; }
+  else { witness.moving = false; witness.idle = 30; }
+  witness.dir = Math.abs(wx) > Math.abs(wy) ? (wx > 0 ? 3 : 1) : (wy > 0 ? 0 : 2);
+}
+
+function drawWitness() {
+  if (!witness.active || witness.gone) return;
+  const sx = witness.x - camera.x;
+  const sy = witness.y - camera.y;
+  if (sx < -40 || sx > canvas.width + 40 || sy < -50 || sy > canvas.height + 50) return;
+  if (witness.down > 0) {
+    ctx.save();
+    ctx.translate(sx, sy + 10);
+    ctx.rotate(Math.PI / 2);
+    drawCharacter(ctx, 0, 0, witness.look, witness.dir, false, time, false, false, false);
+    ctx.restore();
+  } else {
+    drawCharacter(ctx, sx, sy, witness.look, witness.dir, witness.moving, time + witness.seed, false, witness.fleeTimer > 0, false);
+  }
+  // Rombo giallo sopra la testa mentre è l’obiettivo della missione.
+  if ((story.phase === 'm2_find' || story.phase === 'm2_scare') && witness.down <= 0) {
+    ctx.save();
+    ctx.fillStyle = '#f5b400';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy - 38); ctx.lineTo(sx + 7, sy - 47); ctx.lineTo(sx, sy - 56); ctx.lineTo(sx - 7, sy - 47);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function showMissionBanner(kicker, title, sub) {
+  const el = document.getElementById('mission-banner');
+  if (!el) return;
+  el.querySelector('.mb-kicker').textContent = kicker || '';
+  el.querySelector('.mb-title').textContent = title || '';
+  el.querySelector('.mb-sub').textContent = sub || '';
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+  if (missionBannerTimer) clearTimeout(missionBannerTimer);
+  missionBannerTimer = setTimeout(() => { el.classList.remove('show'); missionBannerTimer = null; }, 3800);
+}
+
+function storyDistanceM() {
+  const t = storyTarget();
+  if (!t) return 0;
+  const dx = t.c * TILE + TILE / 2 - player.x;
+  const dy = t.r * TILE + TILE / 2 - player.y;
+  return Math.max(0, Math.round(Math.hypot(dx, dy) / TILE * 2));
+}
+
+function updateStoryHud() {
+  const hud = document.getElementById('story-hud');
+  if (!hud) return;
+  if (!storyMode || !gameStarted) { hud.style.display = 'none'; return; }
+  hud.style.display = 'block';
+  let mission = 'MISSIONE 1 · ROBA FREDDA';
+  let objective = '';
+  if (story.phase === 'go_grinch') objective = 'Vai dal Grinch e prendi le siringhe. Casa in fondo a sud-est, oltre il parco.';
+  else if (story.phase === 'go_clinic') objective = 'Porta le siringhe alla reception del Centro Circoncisione.';
+  else if (story.phase === 'm2_pending') objective = 'Missione completata.';
+  else if (story.phase === 'm2_find') { mission = 'MISSIONE 2 · IL TESTIMONE'; objective = 'Vai allo Sport Cafè e trova il testimone.'; }
+  else if (story.phase === 'm2_scare') { mission = 'MISSIONE 2 · IL TESTIMONE'; objective = 'Spaventa il testimone: sparagli vicino senza colpirlo. Colpi: ' + Math.min(story.scareCount, 2) + '/2.'; }
+  else if (story.phase === 'm2_return') { mission = 'MISSIONE 2 · IL TESTIMONE'; objective = 'Il testimone è scappato. Torna alla reception del Centro Circoncisione.'; }
+  else if (story.phase === 'done') { mission = 'STORIA · COMPLETATA'; objective = 'Nessun incarico attivo. Prossimamente: nuove missioni.'; }
+  const dist = storyDistanceM();
+  const key = story.phase + '|' + story.hasSyringes + '|' + story.cash + '|' + dist + '|' + story.scareCount;
+  if (key === storyHudKey) return;
+  storyHudKey = key;
+  hud.querySelector('#story-hud-mission').textContent = mission;
+  hud.querySelector('#story-hud-objective').textContent = objective;
+  hud.querySelector('#story-hud-cash').textContent = '€ ' + story.cash;
+  const itemsEl = hud.querySelector('#story-hud-items');
+  itemsEl.textContent = story.hasSyringes ? 'SIRINGHE: IN POSSESSO' : '';
+  itemsEl.style.display = story.hasSyringes ? 'block' : 'none';
+  hud.querySelector('#story-hud-dist').textContent = storyTarget() ? 'DISTANZA: ' + dist + ' m' : '';
+}
+
+// Segnale giallo nel mondo: rombo sul bersaglio oppure freccia sul bordo dello schermo.
+function drawStoryMarker(camX, camY) {
+  const t = storyTarget();
+  if (!t) return;
+  const tx = t.c * TILE + TILE / 2 - camX;
+  const ty = t.r * TILE + TILE / 2 - camY;
+  const pulse = 0.5 + 0.5 * Math.sin(time * 0.12);
+  const margin = 46;
+  const onScreen = tx > margin && tx < canvas.width - margin && ty > margin && ty < canvas.height - margin;
+  ctx.save();
+  if (onScreen) {
+    ctx.translate(tx, ty - 38);
+    ctx.fillStyle = 'rgba(245, 180, 0, ' + (0.22 + pulse * 0.2) + ')';
+    ctx.beginPath(); ctx.arc(0, 0, 16 + pulse * 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f5b400';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -12); ctx.lineTo(10, 0); ctx.lineTo(0, 12); ctx.lineTo(-10, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const ang = Math.atan2(ty - cy, tx - cx);
+    const rx = Math.max(40, canvas.width / 2 - margin), ry = Math.max(40, canvas.height / 2 - margin);
+    const scale = Math.min(rx / Math.max(1e-6, Math.abs(Math.cos(ang))), ry / Math.max(1e-6, Math.abs(Math.sin(ang))));
+    ctx.translate(cx + Math.cos(ang) * scale, cy + Math.sin(ang) * scale);
+    ctx.rotate(ang);
+    ctx.fillStyle = '#f5b400';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(16, 0); ctx.lineTo(-10, -9); ctx.lineTo(-4, 0); ctx.lineTo(-10, 9);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Chiede la modalità quando si comincia un nuovo mondo.
+function askMode(action) {
+  pendingStart = action;
+  setError('');
+  document.getElementById('mode-screen').style.display = 'flex';
+}
+
+function closeModeScreen() {
+  document.getElementById('mode-screen').style.display = 'none';
+}
+
+function chooseMode(withStory) {
+  storyMode = withStory;
+  closeModeScreen();
+  const action = pendingStart;
+  pendingStart = null;
+  if (action === 'create') createWorld();
+  else if (action === 'solo') startSolo();
 }
 
 // ---- Start ----
@@ -1000,7 +1813,22 @@ function startGame() {
   document.getElementById('lobby-screen').style.display = 'none';
   updateBadge(roomPlayers);
   publishPresence('join');
-  showDialogue(CHARACTERS[myCharId].intro);
+  myHits = 0;
+  downTimer = 0;
+  hitFlash = 0;
+  shootCooldown = 0;
+  updateGunHud();
+  if (storyMode) {
+    story.phase = 'go_grinch';
+    story.hasSyringes = false;
+    story.cash = 0;
+    storyHudKey = '';
+    updateStoryHud();
+    showDialogue(storyIntroLines());
+    showMissionBanner('MISSIONE 1', 'ROBA FREDDA', 'Recupera le siringhe dal Grinch');
+  } else {
+    showDialogue(CHARACTERS[myCharId].intro);
+  }
   startLoop();
 }
 
@@ -1065,14 +1893,75 @@ function handleDialogueAdvance() {
   else if (dialogueActive) {
     dialogueActive = false;
     document.getElementById('dialogue-box').style.display = 'none';
+    // Finita la consegna della Missione 1, il Grinch chiama per la Missione 2.
+    if (storyMode && story.phase === 'm2_pending') startMission2();
   }
 }
 
 // ---- Interaction ----
+// Tasto E / INVIO / pulsante E: apre il dialogo oppure va alla battuta dopo.
+function pressInteract() {
+  if (dialogueActive) handleDialogueAdvance();
+  else handleInteract();
+}
+
 function handleInteract() {
   if (!gameStarted || dialogueActive) return;
   const frontR = Math.floor((player.y + (player.dir === 0 ? 20 : player.dir === 2 ? -20 : 0)) / TILE);
   const frontC = Math.floor((player.x + (player.dir === 3 ? 20 : player.dir === 1 ? -20 : 0)) / TILE);
+
+  // Modalità storia: Grinch, testimone dello Sport Cafè e consegne alla reception.
+  if (storyMode) {
+    const nearGrinch = Math.abs(frontR - STORY_GRINCH.r) + Math.abs(frontC - STORY_GRINCH.c) <= 2;
+    const nearReception = Math.abs(frontR - STORY_CLINIC.r) + Math.abs(frontC - STORY_CLINIC.c) <= 2;
+    const nearWitness = witness.active && !witness.gone && witness.down <= 0 &&
+      Math.hypot(player.x - witness.x, player.y - witness.y) <= TILE * 1.8;
+    if (story.phase === 'go_grinch' && nearGrinch) {
+      story.hasSyringes = true;
+      if (!player.inventory.includes('Siringhe')) player.inventory.push('Siringhe');
+      story.phase = 'go_clinic';
+      updateStoryHud();
+      showMissionBanner('OBIETTIVO AGGIORNATO', 'PORTA LE SIRINGHE AL CENTRO', 'Reception del Centro Circoncisione');
+      showDialogue(storyGrinchLines());
+      return;
+    }
+    if (story.phase === 'go_clinic' && nearGrinch) {
+      showDialogue([{ speaker: 'GRINCH', text: 'Le hai già prese. Che fai ancora qui? Portale al Centro, prima che cambi idea.' }]);
+      return;
+    }
+    if (story.phase === 'go_clinic' && nearReception) {
+      story.phase = 'm2_pending';
+      story.hasSyringes = false;
+      story.cash += STORY_REWARD;
+      player.inventory = player.inventory.filter(i => i !== 'Siringhe');
+      updateStoryHud();
+      showMissionBanner('MISSIONE COMPIUTA', 'ROBA FREDDA', 'Ricompensa: € ' + STORY_REWARD);
+      showDialogue(storyDeliveryLines());
+      return;
+    }
+    if (story.phase === 'm2_find' && nearWitness) {
+      story.phase = 'm2_scare';
+      story.scareCount = 0;
+      storyHudKey = '';
+      updateStoryHud();
+      showMissionBanner('OBIETTIVO AGGIORNATO', 'SPAVENTA IL TESTIMONE', 'Sparagli vicino, senza colpirlo');
+      showDialogue(witnessTalkLines());
+      return;
+    }
+    if (story.phase === 'm2_scare' && nearWitness) {
+      showDialogue([{ speaker: 'TESTIMONE', text: 'Perché mi punti quella pistola? Non ho detto niente a nessuno, giuro!' }]);
+      return;
+    }
+    if (story.phase === 'm2_return' && nearReception) {
+      story.phase = 'done';
+      story.cash += STORY_REWARD_2;
+      storyHudKey = '';
+      updateStoryHud();
+      showMissionBanner('MISSIONE COMPIUTA', 'IL TESTIMONE', 'Ricompensa: € ' + STORY_REWARD_2);
+      showDialogue(mission2DoneLines());
+      return;
+    }
+  }
 
   for (const resident of activeResidents()) {
     if (Math.abs(frontR - resident.r) + Math.abs(frontC - resident.c) <= 2) {
@@ -1120,6 +2009,20 @@ function handleInteract() {
       showDialogue([{ speaker: 'Campio', text: 'Un cespuglio bello folto e verde. La natura qui cresce forte!' }]);
     } else if (tile === T.TREE) {
       showDialogue([{ speaker: 'Campio', text: 'Un albero maestoso! La sua chioma è immensa. Dev\'essere vecchissimo.' }]);
+    } else if (tile === T.FOUNTAIN) {
+      showDialogue([{ speaker: 'Campio', text: 'La fontana della piazza! L\'acqua zampilla e luccica al sole.' }]);
+    } else if (tile === T.CAR) {
+      showDialogue([{ speaker: 'Campio', text: 'Un\'auto in sosta. Chissà di chi sarà: qui parcheggiano i pazienti dell\'ambulatorio.' }]);
+    } else if (tile === T.DESK) {
+      showDialogue([{ speaker: 'Campio', text: 'Un bancone bianco e ordinato, con un computer e dei moduli da compilare.' }]);
+    } else if (tile === T.CHAIR) {
+      showDialogue([{ speaker: 'Campio', text: 'Una sedia blu della sala d\'attesa. Comoda, ma meglio lasciarla libera per i pazienti.' }]);
+    } else if (tile === T.BED) {
+      showDialogue([{ speaker: 'Campio', text: 'Il lettino della sala operatoria, con il telo sterile pronto. Non tocco nulla!' }]);
+    } else if (tile === T.CABINET) {
+      showDialogue([{ speaker: 'Campio', text: 'Un armadietto con boccette, garze e disinfettante. Tutto in ordine per le medicazioni.' }]);
+    } else if (tile === T.HEDGE) {
+      showDialogue([{ speaker: 'Campio', text: 'Una siepe ben potata. Delimita il giardino senza togliere luce alle piante.' }]);
     }
   }
 }
@@ -1134,19 +2037,26 @@ function update() {
     p.moving = p.targetMoving;
     p.sprinting = p.targetSprinting;
   });
+  updateGun();
   if (!gameStarted || dialogueActive || !gameMap || paused) return;
   time++;
+  updateNpcs();
+  updateWitness();
+  updateStoryHud();
 
   let dx = 0, dy = 0;
-  if (keys['w'] || keys['arrowup']) dy = -1;
-  if (keys['s'] || keys['arrowdown']) dy = 1;
-  if (keys['a'] || keys['arrowleft']) dx = -1;
-  if (keys['d'] || keys['arrowright']) dx = 1;
-  // Joystick virtuale (mobile): piccola zona morta al centro.
-  if (touchVector.x < -0.35) dx = -1;
-  if (touchVector.x > 0.35) dx = 1;
-  if (touchVector.y < -0.35) dy = -1;
-  if (touchVector.y > 0.35) dy = 1;
+  // Mentre siamo a terra dopo un colpo non ci si può muovere.
+  if (downTimer <= 0) {
+    if (keys['w'] || keys['arrowup']) dy = -1;
+    if (keys['s'] || keys['arrowdown']) dy = 1;
+    if (keys['a'] || keys['arrowleft']) dx = -1;
+    if (keys['d'] || keys['arrowright']) dx = 1;
+    // Joystick virtuale (mobile): piccola zona morta al centro.
+    if (touchVector.x < -0.35) dx = -1;
+    if (touchVector.x > 0.35) dx = 1;
+    if (touchVector.y < -0.35) dy = -1;
+    if (touchVector.y > 0.35) dy = 1;
+  }
 
   player.sprinting = (keys['shift'] || touchSprint) && player.stamina > 0 && (dx !== 0 || dy !== 0);
   const speed = player.sprinting ? SPRINT_SPEED : PLAYER_SPEED;
@@ -1243,7 +2153,7 @@ const CHUNK_TILES = 8;
 const CHUNK_PX = CHUNK_TILES * TILE;
 const MAX_CHUNKS = 48;
 const mapChunks = new Map();
-const ANIMATED_TILES = new Set([T.WATER, T.LAMP, T.INTERACT]);
+const ANIMATED_TILES = new Set([T.WATER, T.LAMP, T.INTERACT, T.FOUNTAIN]);
 
 function getChunk(cx, cy) {
   const key = cx + ',' + cy;
@@ -1331,14 +2241,33 @@ function render() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const tw = ctx.measureText(lb.text).width;
-    const bw = tw + 30, bh = 24;
+    const bw = tw + (lb.cross ? 30 : 18), bh = 24;
     ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
     ctx.fillRect(lx - bw / 2, ly - bh / 2, bw, bh);
-    ctx.fillStyle = '#42a5f5';
-    ctx.fillRect(lx - bw / 2 + 8, ly - 6, 3, 12);
-    ctx.fillRect(lx - bw / 2 + 4.5, ly - 2, 10, 3);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(lb.text, lx + 8, ly + 1);
+    if (lb.cross) {
+      ctx.fillStyle = '#42a5f5';
+      ctx.fillRect(lx - bw / 2 + 8, ly - 6, 3, 12);
+      ctx.fillRect(lx - bw / 2 + 4.5, ly - 2, 10, 3);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(lb.text, lx + 8, ly + 1);
+    } else {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(lb.text, lx, ly + 1);
+    }
+    ctx.restore();
+  });
+
+  // Insegne interne dell'ambulatorio.
+  roomLabels.forEach(rl => {
+    const lx = rl.c * TILE + TILE / 2 - camX;
+    const ly = rl.r * TILE + TILE / 2 - camY;
+    if (lx < -140 || lx > canvas.width + 140 || ly < -30 || ly > canvas.height + 30) return;
+    ctx.save();
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(21, 101, 192, 0.85)';
+    ctx.fillText(rl.text, lx, ly);
     ctx.restore();
   });
 
@@ -1373,8 +2302,12 @@ function render() {
   });
 
   drawResidents();
+  drawNpcs();
+  drawWitness();
   drawRemotePlayers();
   drawPlayer();
+  drawGunFx();
+  drawStoryMarker(camX, camY);
 
   // Petals
   petals.forEach(p => {
@@ -1446,6 +2379,12 @@ function render() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   drawVignette();
 
+  // Lampo rosso quando vieni colpito.
+  if (hitFlash > 0) {
+    ctx.fillStyle = 'rgba(229, 57, 53, ' + ((hitFlash / 30) * 0.35) + ')';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
   if (showMinimap) drawMinimap();
 }
 
@@ -1495,19 +2434,62 @@ function drawTile(sx, sy, tile, r, c) {
       ctx.fillRect(sx + s/2 + 1, sy + s/2 + 1, s/2 - 2, s/2 - 2);
       break;
 
-    case T.ROAD:
-      ctx.fillStyle = '#b8a88a';
+    case T.ROAD: {
+      ctx.fillStyle = '#8b9096';
       ctx.fillRect(sx, sy, s, s);
       if ((r * 7 + c * 13) % 11 === 0) {
-        ctx.strokeStyle = '#a09878';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(sx + 5, sy + 10);
-        ctx.lineTo(sx + 20, sy + 25);
-        ctx.lineTo(sx + 35, sy + 20);
-        ctx.stroke();
+        ctx.fillStyle = 'rgba(0,0,0,0.08)';
+        ctx.fillRect(sx + 4, sy + 8, 18, 10);
+      }
+      if (gameMap) {
+        const rd = (rr, cc) => rr >= 0 && rr < MAP_ROWS && cc >= 0 && cc < MAP_COLS &&
+          (gameMap[rr][cc] === T.ROAD || gameMap[rr][cc] === T.CROSSWALK || gameMap[rr][cc] === T.BRIDGE);
+        const ns = rd(r - 1, c) && rd(r + 1, c);
+        const ew = rd(r, c - 1) && rd(r, c + 1);
+        if (ew && !ns) {
+          ctx.fillStyle = '#f1f1e6';
+          ctx.fillRect(sx + 7, sy + 19, 12, 2);
+          ctx.fillRect(sx + 27, sy + 19, 8, 2);
+        } else if (ns && !ew) {
+          ctx.fillStyle = '#f1f1e6';
+          ctx.fillRect(sx + 19, sy + 7, 2, 12);
+          ctx.fillRect(sx + 19, sy + 27, 2, 8);
+        }
       }
       break;
+    }
+
+    case T.CROSSWALK: {
+      ctx.fillStyle = '#8b9096';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#f5f5f0';
+      const leftRoad = !!gameMap && c > 0 && gameMap[r][c - 1] === T.ROAD;
+      const rightRoad = !!gameMap && c < MAP_COLS - 1 && gameMap[r][c + 1] === T.ROAD;
+      if (leftRoad && rightRoad) {
+        for (let i = 0; i < 4; i++) ctx.fillRect(sx + 3 + i * 10, sy + 4, 5, 32);
+      } else {
+        for (let i = 0; i < 4; i++) ctx.fillRect(sx + 4, sy + 3 + i * 10, 32, 5);
+      }
+      break;
+    }
+
+    case T.SIDEWALK: {
+      ctx.fillStyle = '#cfc9bd';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#bdb7a9';
+      ctx.fillRect(sx, sy + 19, s, 1);
+      ctx.fillRect(sx + 19, sy, 1, s);
+      if (gameMap) {
+        const side = (rr, cc) => rr >= 0 && rr < MAP_ROWS && cc >= 0 && cc < MAP_COLS && gameMap[rr][cc] === T.ROAD;
+        ctx.fillStyle = '#8f8a80';
+        if (side(r + 1, c)) ctx.fillRect(sx, sy + s - 4, s, 4);
+        if (side(r - 1, c)) ctx.fillRect(sx, sy, s, 4);
+        if (side(r, c + 1)) ctx.fillRect(sx + s - 4, sy, 4, s);
+        if (side(r, c - 1)) ctx.fillRect(sx, sy, 4, s);
+      }
+      break;
+    }
+
 
     case T.RUBBLE:
       ctx.fillStyle = '#8d6e3c';
@@ -1808,6 +2790,159 @@ function drawTile(sx, sy, tile, r, c) {
       break;
     }
 
+    case T.PARKING: {
+      ctx.fillStyle = '#6f747a';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillRect(sx + 2, sy + 4, 2, 32);
+      ctx.fillRect(sx + s - 4, sy + 4, 2, 32);
+      ctx.fillRect(sx + 4, sy + 18, s - 8, 1);
+      break;
+    }
+
+    case T.PLAZA: {
+      ctx.fillStyle = '#d9cdb4';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = ((r + c) % 2 === 0) ? '#cfc2a6' : '#e2d7c1';
+      ctx.fillRect(sx + 1, sy + 1, s / 2 - 2, s / 2 - 2);
+      ctx.fillRect(sx + s / 2 + 1, sy + s / 2 + 1, s / 2 - 2, s / 2 - 2);
+      ctx.fillStyle = 'rgba(120, 100, 70, 0.25)';
+      ctx.fillRect(sx, sy + 19, s, 1);
+      ctx.fillRect(sx + 19, sy, 1, s);
+      break;
+    }
+
+    case T.HEDGE:
+      ctx.fillStyle = '#4caf50';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#2e7d32';
+      ctx.beginPath(); ctx.arc(sx + 12, sy + 20, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 28, sy + 20, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 20, sy + 12, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#43a047';
+      ctx.beginPath(); ctx.arc(sx + 16, sy + 14, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 26, sy + 22, 7, 0, Math.PI * 2); ctx.fill();
+      break;
+
+    case T.FOUNTAIN: {
+      ctx.fillStyle = '#d9cdb4';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#9e9e9e';
+      ctx.beginPath(); ctx.arc(sx + 20, sy + 22, 17, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#bdbdbd';
+      ctx.beginPath(); ctx.arc(sx + 20, sy + 20, 15, 0, Math.PI * 2); ctx.fill();
+      const fw = Math.sin(time * 0.05) * 1.5;
+      ctx.fillStyle = '#4fc3f7';
+      ctx.beginPath(); ctx.arc(sx + 20, sy + 20, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath(); ctx.arc(sx + 17 + fw, sy + 18, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e0e0e0';
+      ctx.fillRect(sx + 18, sy + 10, 4, 10);
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fillRect(sx + 19, sy + 2 + (Math.abs(fw) < 0.8 ? 0 : 1), 2, 9);
+      break;
+    }
+
+    case T.CAR: {
+      ctx.fillStyle = '#6f747a';
+      ctx.fillRect(sx, sy, s, s);
+      const carColors = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#eeeeee'];
+      ctx.fillStyle = carColors[(r * 3 + c * 5) % carColors.length];
+      ctx.fillRect(sx + 4, sy + 5, 32, 32);
+      ctx.fillStyle = '#263238';
+      ctx.fillRect(sx + 7, sy + 3, 6, 4);
+      ctx.fillRect(sx + 27, sy + 3, 6, 4);
+      ctx.fillRect(sx + 7, sy + 35, 6, 3);
+      ctx.fillRect(sx + 27, sy + 35, 6, 3);
+      ctx.fillStyle = '#b3e5fc';
+      ctx.fillRect(sx + 9, sy + 12, 22, 8);
+      ctx.fillRect(sx + 9, sy + 26, 22, 6);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(sx + 6, sy + 7, 28, 4);
+      break;
+    }
+
+    case T.DESK: {
+      ctx.fillStyle = '#e0f7fa';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(sx + 2, sy + 8, 36, 26);
+      ctx.fillStyle = '#90caf9';
+      ctx.fillRect(sx + 2, sy + 8, 36, 4);
+      ctx.fillStyle = '#cfd8dc';
+      ctx.fillRect(sx + 2, sy + 33, 36, 3);
+      ctx.fillStyle = '#263238';
+      ctx.fillRect(sx + 22, sy + 15, 12, 9);
+      ctx.fillStyle = '#4fc3f7';
+      ctx.fillRect(sx + 23, sy + 16, 10, 7);
+      ctx.fillStyle = '#eceff1';
+      ctx.fillRect(sx + 8, sy + 26, 12, 6);
+      ctx.fillStyle = '#1e88e5';
+      ctx.fillRect(sx + 13, sy + 17, 2, 8);
+      ctx.fillRect(sx + 11, sy + 19, 6, 2);
+      break;
+    }
+
+    case T.CHAIR: {
+      ctx.fillStyle = '#e0f7fa';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#90a4ae';
+      ctx.fillRect(sx + 9, sy + 28, 4, 9);
+      ctx.fillRect(sx + 27, sy + 28, 4, 9);
+      ctx.fillStyle = '#1e88e5';
+      ctx.fillRect(sx + 8, sy + 14, 24, 17);
+      ctx.fillStyle = '#42a5f5';
+      ctx.fillRect(sx + 10, sy + 16, 20, 13);
+      ctx.fillStyle = '#1565c0';
+      ctx.fillRect(sx + 8, sy + 6, 24, 9);
+      break;
+    }
+
+    case T.BED: {
+      ctx.fillStyle = '#e0f7fa';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#90a4ae';
+      ctx.fillRect(sx + 4, sy + 30, 5, 8);
+      ctx.fillRect(sx + 31, sy + 30, 5, 8);
+      ctx.fillStyle = '#eceff1';
+      ctx.fillRect(sx, sy + 12, s, 21);
+      ctx.fillStyle = '#bbdefb';
+      ctx.fillRect(sx, sy + 10, s, 7);
+      ctx.fillStyle = '#e3f2fd';
+      ctx.fillRect(sx, sy + 17, s, 10);
+      ctx.fillStyle = '#90caf9';
+      ctx.fillRect(sx, sy + 27, s, 2);
+      break;
+    }
+
+    case T.CABINET: {
+      ctx.fillStyle = '#e0f7fa';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#fafafa';
+      ctx.fillRect(sx + 5, sy + 4, 30, 34);
+      ctx.fillStyle = '#cfd8dc';
+      ctx.fillRect(sx + 19, sy + 6, 2, 30);
+      ctx.fillStyle = '#b3e5fc';
+      ctx.fillRect(sx + 8, sy + 8, 9, 14);
+      ctx.fillRect(sx + 23, sy + 8, 9, 14);
+      ctx.fillStyle = '#e53935';
+      ctx.fillRect(sx + 17, sy + 25, 6, 2);
+      ctx.fillRect(sx + 19, sy + 23, 2, 6);
+      break;
+    }
+
+    case T.MEDCROSS: {
+      ctx.fillStyle = '#e0f7fa';
+      ctx.fillRect(sx, sy, s, s);
+      ctx.fillStyle = '#b2ebf2';
+      ctx.fillRect(sx + 1, sy + 1, s / 2 - 1, s / 2 - 1);
+      ctx.fillRect(sx + s / 2 + 1, sy + s / 2 + 1, s / 2 - 2, s / 2 - 2);
+      ctx.fillStyle = '#1e88e5';
+      ctx.fillRect(sx + 17, sy + 9, 6, 22);
+      ctx.fillRect(sx + 9, sy + 17, 22, 6);
+      break;
+    }
+
     case T.BROKEN_WALL:
       ctx.fillStyle = '#4caf50';
       ctx.fillRect(sx, sy, s, s);
@@ -1879,7 +3014,8 @@ function drawResidents() {
 }
 
 // Disegna un personaggio (Campio, Nizzo, Fitfede, AllePalle, Andrea) sul contesto indicato.
-function drawCharacter(c, sx, sy, ch, dir, moving, t, showName, sprinting) {
+// Con armed = true il personaggio tiene in mano la pistola.
+function drawCharacter(c, sx, sy, ch, dir, moving, t, showName, sprinting, armed) {
   const isFemale = ch.gender === 'female';
   const chubby = !!ch.chubby;
   const bodyW = chubby ? 14 : 10;
@@ -1956,6 +3092,31 @@ function drawCharacter(c, sx, sy, ch, dir, moving, t, showName, sprinting) {
     }
   }
 
+  // Pelata al centro della testa (Lanzi): una chiazza di pelle in mezzo ai capelli grigi.
+  if (ch.bald) {
+    c.fillStyle = ch.skin;
+    c.beginPath();
+    c.ellipse(sx, sy - 18 + bob, 2.8, 4.4, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  // Pistola in mano
+  if (armed) {
+    c.fillStyle = '#37474f';
+    const gy = sy + 2 + bob;
+    if (dir === 1) {
+      c.fillRect(sx - bodyW / 2 - 9, gy + 5, 7, 3);
+      c.fillRect(sx - bodyW / 2 - 9, gy + 7, 3, 4);
+    } else if (dir === 3) {
+      c.fillRect(sx + bodyW / 2 + 2, gy + 5, 7, 3);
+      c.fillRect(sx + bodyW / 2 + 6, gy + 7, 3, 4);
+    } else if (dir === 2) {
+      c.fillRect(sx + bodyW / 2 - 2, gy - 3, 3, 6);
+    } else {
+      c.fillRect(sx + bodyW / 2 - 2, gy + 4, 3, 7);
+    }
+  }
+
   // Nome sopra la testa
   if (showName) {
     c.font = 'bold 12px Georgia';
@@ -1991,7 +3152,16 @@ function drawRemotePlayers() {
     const sx = rp.x - camera.x;
     const sy = rp.y - camera.y;
     if (sx < -40 || sx > canvas.width + 40 || sy < -50 || sy > canvas.height + 50) return;
-    drawCharacter(ctx, sx, sy, ch, rp.dir, rp.moving, time + rp.x * 0.01, true, rp.sprinting);
+    if (rp.down > 0) {
+      // Compagno colpito: cade a terra per un attimo.
+      ctx.save();
+      ctx.translate(sx, sy + 10);
+      ctx.rotate(Math.PI / 2);
+      drawCharacter(ctx, 0, 0, ch, rp.dir, false, time + rp.x * 0.01, false, false, true);
+      ctx.restore();
+    } else {
+      drawCharacter(ctx, sx, sy, ch, rp.dir, rp.moving, time + rp.x * 0.01, true, rp.sprinting, true);
+    }
   });
 }
 
@@ -2000,7 +3170,85 @@ function drawPlayer() {
   if (!ch) return;
   const sx = player.x - camera.x;
   const sy = player.y - camera.y;
-  drawCharacter(ctx, sx, sy, ch, player.dir, player.moving, time, true, player.sprinting);
+  if (downTimer > 0) {
+    // Colpito: siamo a terra per un attimo.
+    ctx.save();
+    ctx.translate(sx, sy + 10);
+    ctx.rotate(Math.PI / 2);
+    drawCharacter(ctx, 0, 0, ch, player.dir, false, time, false, false, true);
+    ctx.restore();
+  } else {
+    drawCharacter(ctx, sx, sy, ch, player.dir, player.moving, time, true, player.sprinting, true);
+  }
+  // Lampo dello sparo
+  if (muzzleFlash > 0) {
+    const v = dirVector(player.dir);
+    const fx = sx + v.x * 26, fy = sy - 4 + v.y * 26;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, muzzleFlash / 4);
+    ctx.fillStyle = '#ffb300';
+    ctx.beginPath();
+    ctx.arc(fx, fy, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff59d';
+    ctx.beginPath();
+    ctx.arc(fx, fy, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// Disegna proiettili e effetti dei colpi.
+function drawGunFx() {
+  bullets.forEach(b => {
+    const sx = b.x - camera.x;
+    const sy = b.y - camera.y;
+    if (sx < -30 || sx > canvas.width + 30 || sy < -30 || sy > canvas.height + 30) return;
+    ctx.strokeStyle = 'rgba(255, 235, 59, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sx - b.dx * 10, sy - b.dy * 10);
+    ctx.lineTo(sx, sy);
+    ctx.stroke();
+    ctx.fillStyle = '#fffde7';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffb300';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  hitEffects.forEach(e => {
+    const sx = e.x - camera.x;
+    const sy = e.y - camera.y;
+    if (sx < -80 || sx > canvas.width + 80 || sy < -80 || sy > canvas.height + 80) return;
+    const k = e.age / 36;
+    ctx.save();
+    ctx.globalAlpha = 1 - k;
+    ctx.strokeStyle = '#ffeb3b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 6 + k * 22, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI * 2 / 6) * i + k * 2;
+      const rr = 10 + k * 26;
+      ctx.fillStyle = i % 2 ? '#ffb300' : '#fff59d';
+      ctx.fillRect(sx + Math.cos(a) * rr - 1.5, sy + Math.sin(a) * rr - 1.5, 3, 3);
+    }
+    if (e.text) {
+      ctx.font = 'bold 13px Georgia';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+      ctx.strokeText(e.text, sx, sy - 22 - k * 12);
+      ctx.fillStyle = '#ffeb3b';
+      ctx.fillText(e.text, sx, sy - 22 - k * 12);
+      ctx.textAlign = 'start';
+    }
+    ctx.restore();
+  });
 }
 
 function drawVignette() {
@@ -2030,6 +3278,10 @@ function buildMinimapBase() {
     [T.CHURCH_DOOR]: '#ffd54f',
     [T.CENTER_WALL]: '#eceff1', [T.CENTER_FLOOR]: '#e0f7fa', [T.CENTER_DOOR]: '#1e88e5',
     [T.PATH]: '#e6dcc9', [T.BRIDGE]: '#a08060', [T.DOOR]: '#8d6e3c', [T.CHURCH_DOOR]: '#ffd54f',
+    [T.SIDEWALK]: '#cfc9bd', [T.CROSSWALK]: '#ffffff', [T.PARKING]: '#6f747a', [T.PLAZA]: '#d9cdb4',
+    [T.HEDGE]: '#2e7d32', [T.FOUNTAIN]: '#4fc3f7', [T.CAR]: '#6f747a', [T.DESK]: '#ffffff',
+    [T.CHAIR]: '#64b5f6', [T.BED]: '#bbdefb', [T.CABINET]: '#ffffff', [T.MEDCROSS]: '#e0f7fa',
+    [T.INTERACT]: '#ffd54f', [T.SIGN]: '#ffd54f',
   };
   for (let r = 0; r < MAP_ROWS; r++) {
     for (let c = 0; c < MAP_COLS; c++) {
@@ -2064,10 +3316,31 @@ function drawMinimap() {
     minimapCtx.fillRect(p.x / TILE * scale - 1.5, p.y / TILE * scale - 1.5, 4, 4);
   });
 
+  npcs.forEach(n => {
+    if (n.down > 0) return;
+    minimapCtx.fillStyle = '#eceff1';
+    minimapCtx.fillRect(n.x / TILE * scale - 1, n.y / TILE * scale - 1, 2.5, 2.5);
+  });
+
+  if (witness.active && !witness.gone) {
+    minimapCtx.fillStyle = '#fdd835';
+    minimapCtx.fillRect(witness.x / TILE * scale - 1.5, witness.y / TILE * scale - 1.5, 4, 4);
+  }
+
   const pr = player.y / TILE * scale;
   const pc = player.x / TILE * scale;
   minimapCtx.fillStyle = '#fff';
   minimapCtx.fillRect(pc - 2, pr - 2, 5, 5);
+
+  // Segnale giallo dell'obiettivo della storia sulla minimappa.
+  const st = storyTarget();
+  if (st) {
+    const bx = st.c * scale, by = st.r * scale;
+    minimapCtx.fillStyle = '#f5b400';
+    minimapCtx.fillRect(bx - 3, by - 3, 6, 6);
+    minimapCtx.fillStyle = '#000';
+    minimapCtx.fillRect(bx - 1, by - 1, 2, 2);
+  }
 }
 
 // ============================================================
@@ -2124,11 +3397,12 @@ function setBusy(busy) {
 }
 
 function spawnFor(character) {
-  if (character === 'nizzo') return { x: 28 * TILE + TILE / 2, y: 26 * TILE + TILE / 2 };
-  if (character === 'fitfede') return { x: 32 * TILE + TILE / 2, y: 26 * TILE + TILE / 2 };
-  if (character === 'allepalle') return { x: 31 * TILE + TILE / 2, y: 27 * TILE + TILE / 2 };
-  if (character === 'andrea') return { x: 29 * TILE + TILE / 2, y: 27 * TILE + TILE / 2 };
-  return { x: 30 * TILE + TILE / 2, y: 26 * TILE + TILE / 2 };
+  if (character === 'nizzo') return { x: 89 * TILE + TILE / 2, y: 58 * TILE + TILE / 2 };
+  if (character === 'fitfede') return { x: 91 * TILE + TILE / 2, y: 58 * TILE + TILE / 2 };
+  if (character === 'allepalle') return { x: 89 * TILE + TILE / 2, y: 57 * TILE + TILE / 2 };
+  if (character === 'andrea') return { x: 91 * TILE + TILE / 2, y: 57 * TILE + TILE / 2 };
+  if (character === 'lanzi') return { x: 90 * TILE + TILE / 2, y: 58 * TILE + TILE / 2 };
+  return { x: 90 * TILE + TILE / 2, y: 57 * TILE + TILE / 2 };
 }
 
 function renderCards() {
@@ -2501,6 +3775,11 @@ function onRoomMessage(text) {
     }
     return;
   }
+  if (msg.t === 'shot') {
+    if (!joinedRoom || netMode !== 'online') return;
+    onShotReceived(msg);
+    return;
+  }
   if (msg.t !== 'join' && msg.t !== 'hello' && msg.t !== 'ping' && msg.t !== 'state') return;
 
   const known = presence.get(msg.id);
@@ -2743,7 +4022,16 @@ function handleServerMessage(msg) {
     gameMap = generateMap();
     mapChunks.clear();
     minimapBase = null;
+    initNpcs();
+    resetStory();
     remotePlayers.clear();
+    bullets.length = 0;
+    hitEffects.length = 0;
+    downTimer = 0;
+    hitFlash = 0;
+    shootCooldown = 0;
+    myHits = 0;
+    updateGunHud();
 
     const spawn = spawnFor(myCharId);
     player.x = spawn.x;
@@ -2795,6 +4083,7 @@ function handleServerMessage(msg) {
         id: p.id, character: p.character, x: p.x, y: p.y,
         targetX: p.x, targetY: p.y, dir: p.dir, targetDir: p.dir,
         moving: false, targetMoving: false, sprinting: false, targetSprinting: false,
+        down: 0,
       };
       remotePlayers.set(p.id, rp);
     }
@@ -2818,7 +4107,7 @@ createBtn.addEventListener('click', () => {
     setError('Scegli un personaggio libero.');
     return;
   }
-  createWorld();
+  askMode('create');
 });
 
 joinBtn.addEventListener('click', () => {
@@ -2835,7 +4124,14 @@ joinBtn.addEventListener('click', () => {
   joinWorld(code);
 });
 
-document.getElementById('solo-btn').addEventListener('click', startSolo);
+document.getElementById('solo-btn').addEventListener('click', () => askMode('solo'));
+
+document.getElementById('mode-story-btn').addEventListener('click', () => chooseMode(true));
+document.getElementById('mode-free-btn').addEventListener('click', () => chooseMode(false));
+document.getElementById('mode-back-btn').addEventListener('click', () => {
+  pendingStart = null;
+  closeModeScreen();
+});
 
 codeInput.addEventListener('input', () => {
   codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -2893,6 +4189,7 @@ const joystickKnob = document.getElementById('joystick-knob');
 const btnInteract = document.getElementById('btn-interact');
 const btnSprint = document.getElementById('btn-sprint');
 const btnMap = document.getElementById('btn-map');
+const btnShoot = document.getElementById('btn-shoot');
 
 function toggleMinimap() {
   showMinimap = !showMinimap;
@@ -2944,8 +4241,7 @@ if (window.PointerEvent) {
   btnInteract.addEventListener('pointerdown', ev => {
     ev.preventDefault();
     if (paused || !gameStarted) return;
-    handleInteract();
-    handleDialogueAdvance();
+    pressInteract();
   });
 
   btnSprint.addEventListener('pointerdown', ev => {
@@ -2968,6 +4264,12 @@ if (window.PointerEvent) {
     ev.preventDefault();
     if (paused || !gameStarted) return;
     toggleMinimap();
+  });
+
+  btnShoot.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    if (paused || !gameStarted) return;
+    shoot();
   });
 } else {
   // Browser senza PointerEvent: fallback con touch events.
@@ -2995,8 +4297,7 @@ if (window.PointerEvent) {
   btnInteract.addEventListener('touchstart', ev => {
     ev.preventDefault();
     if (paused || !gameStarted) return;
-    handleInteract();
-    handleDialogueAdvance();
+    pressInteract();
   }, { passive: false });
 
   btnSprint.addEventListener('touchstart', ev => {
@@ -3017,6 +4318,12 @@ if (window.PointerEvent) {
     ev.preventDefault();
     if (paused || !gameStarted) return;
     toggleMinimap();
+  }, { passive: false });
+
+  btnShoot.addEventListener('touchstart', ev => {
+    ev.preventDefault();
+    if (paused || !gameStarted) return;
+    shoot();
   }, { passive: false });
 }
 
